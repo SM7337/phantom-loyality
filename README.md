@@ -1,2 +1,3 @@
-# phantom-loyality
-Loyality360 Project for Data Modelling with No SQL
+# Phantom Loyality
+
+**Loyality360** — final project for data modelling with NoSQL module.
