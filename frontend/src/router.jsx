@@ -1,4 +1,5 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
+
 import { GuestRoute, ProtectedRoute } from "./components/RouteGuards";
 
 import App from "./App";
@@ -6,6 +7,15 @@ import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
+
+// Workspace layouts
+import BusinessDashboard from "./pages/business/BusinessDashboard";
+import CashierDashboard from "./pages/cashier/CashierDashboard";
+import UserDashboard from "./pages/user/UserDashboard";
+
+// Business pages
+import BusinessList from "./pages/business/BusinessList";
+import BusinessOverview from "./pages/business/BusinessOverview";
 
 const router = createBrowserRouter([
   {
@@ -16,6 +26,7 @@ const router = createBrowserRouter([
         index: true,
         element: <Home />,
       },
+
       {
         path: "dashboard",
         element: (
@@ -24,6 +35,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+
       {
         path: "login",
         element: (
@@ -32,6 +44,7 @@ const router = createBrowserRouter([
           </GuestRoute>
         ),
       },
+
       {
         path: "register",
         element: (
@@ -39,6 +52,62 @@ const router = createBrowserRouter([
             <Register />
           </GuestRoute>
         ),
+      },
+
+      // BUSINESS WORKSPACE
+      {
+        path: "business",
+        element: (
+          <ProtectedRoute>
+            <BusinessDashboard />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="overview" replace />,
+          },
+          {
+            path: "overview",
+            element: <BusinessOverview />,
+          },
+          {
+            path: "businesses",
+            element: <BusinessList />,
+          },
+        ],
+      },
+
+      // CASHIER WORKSPACE
+      {
+        path: "cashier",
+        element: (
+          <ProtectedRoute>
+            <CashierDashboard />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <div>Cashier Overview</div>,
+          },
+        ],
+      },
+
+      // USER WORKSPACE
+      {
+        path: "user",
+        element: (
+          <ProtectedRoute>
+            <UserDashboard />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <div>User Overview</div>,
+          },
+        ],
       },
     ],
   },

@@ -11,3 +11,4 @@
 - The sessions are now working too.
 - **Next task is to make a simple UI to log in, log out, etc...**
 - Done with the simple log in, sign up page and a dashboard. Not a real one. What's next?
+- Added Business list UI and dashboard is a little bit made.
