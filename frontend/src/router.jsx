@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router";
+import { GuestRoute, ProtectedRoute } from "./components/RouteGuards";
 
 import App from "./App";
 import Dashboard from "./pages/Dashboard";
@@ -17,15 +18,27 @@ const router = createBrowserRouter([
       },
       {
         path: "dashboard",
-        element: <Dashboard />,
+        element: (
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "login",
-        element: <Login />,
+        element: (
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        ),
       },
       {
         path: "register",
-        element: <Register />,
+        element: (
+          <GuestRoute>
+            <Register />
+          </GuestRoute>
+        ),
       },
     ],
   },
