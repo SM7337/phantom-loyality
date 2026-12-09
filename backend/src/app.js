@@ -1,7 +1,9 @@
 const express = require("express");
 const cors = require("cors");
 const connectDatabase = require("./config/database");
-const userRoutes = require("./routes/userRouter");
+const cookieParser = require("cookie-parser");
+const authRouter = require("./routes/authRouter");
+const passport = require("./config/passport.js");
 
 const app = express();
 
@@ -9,7 +11,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/users", userRoutes);
+app.use(cookieParser()); // must come before passport, since the JWT strategy reads cookies
+app.use(passport.initialize());
+
+app.use("/api/auth", authRouter);
 
 // Test route
 app.get("/api/health", (req, res) => {

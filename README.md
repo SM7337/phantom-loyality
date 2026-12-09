@@ -7,3 +7,7 @@
 - Project setup done.
 - Tested simple MongoDB database stuff.
 - **The next milestone is user authentication**
+- Added Passport Sign Up, Log In, Log Out stuff. The authentication pipeline.
+- The sessions are now working too.
+- **Next task is to make a simple UI to log in, log out, etc...**
+- Done with the simple log in, sign up page and a dashboard. Not a real one. What's next?
