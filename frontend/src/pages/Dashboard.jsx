@@ -1,12 +1,13 @@
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { useAuth } from "../context/useAuth";
 import {
   Store,
   ShoppingCart,
-  Users,
+  User,
   ArrowUpRight,
   LogOut,
   Swords,
+  Sparkles,
 } from "lucide-react";
 
 const workspaces = [
@@ -25,7 +26,7 @@ const workspaces = [
   {
     title: "User",
     description: "Explore loyalty cards, rewards and purchase history.",
-    icon: Users,
+    icon: User,
     path: "/user",
   },
 ];
@@ -34,50 +35,57 @@ function Dashboard() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-secondary/60">
+        <span className="mr-3 size-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+        Loading your workspace...
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="min-h-screen bg-[#0B0F0E] text-white">
-      {/* Header */}
-      <header className="border-b border-white/10 px-8 py-5 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <div className="bg-emerald-500/10 p-3 rounded-xl">
-            <Swords className="text-emerald-500" size={24} />
-          </div>
-          <div>
-            <h1 className="font-bold tracking-widest">
-              PHANTOM <span className="text-emerald-500">LOYALTY</span>
-            </h1>
-            <p className="text-xs text-gray-500 tracking-widest">
-              EARN. COLLECT. REDEEM. ASCEND.
-            </p>
-          </div>
+    <div className="relative min-h-screen overflow-hidden bg-background">
+      <div
+        aria-hidden="true"
+        className="grid-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+      />
+      <header className="relative z-10 border-b border-outline-variant/70 px-5 sm:px-8">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <Swords size={19} />
+            </span>
+            <span className="text-sm font-semibold tracking-[0.13em]">
+              PHANTOM<span className="text-primary">.</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-secondary/65 transition hover:bg-surface-container hover:text-error"
+          >
+            <LogOut size={16} />{" "}
+            <span className="hidden sm:inline">Log out</span>
+          </button>
         </div>
-
-        <button
-          onClick={logout}
-          className="flex items-center gap-2 text-gray-400 hover:text-red-400 transition"
-        >
-          <LogOut size={18} />
-          <span className="text-sm">Log out</span>
-        </button>
       </header>
 
-      {/* Main */}
-      <main className="max-w-6xl mx-auto px-6 py-16">
-        <div className="mb-12">
-          <p className="text-emerald-500 text-sm font-semibold tracking-widest mb-3">
-            YOUR WORKSPACE
+      <main className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+        <div className="fade-up mb-10 sm:mb-12">
+          <p className="eyebrow flex items-center gap-2">
+            <Sparkles size={13} /> Your workspace
           </p>
-
-          <h2 className="text-4xl font-bold">Welcome back, {user.name}.</h2>
-
-          <p className="text-gray-400 mt-3">Select a workspace to continue.</p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
+            Welcome back, {user.name || user.username}.
+          </h1>
+          <p className="mt-3 text-sm text-secondary/60 sm:text-base">
+            Choose a workspace to get where you’re going.
+          </p>
         </div>
 
-        {/* Workspace Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid gap-4 md:grid-cols-3">
           {workspaces.map((workspace) => {
             const Icon = workspace.icon;
 
@@ -85,37 +93,33 @@ function Dashboard() {
               <button
                 key={workspace.path}
                 onClick={() => navigate(workspace.path)}
-                className="group text-left bg-[#111816] border border-white/10 hover:border-emerald-500/50 rounded-2xl p-7 transition duration-300 hover:-translate-y-1"
+                className="surface-card group text-left p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/35 sm:p-7"
               >
-                <div className="flex justify-between items-start">
-                  <div className="p-4 rounded-xl bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-black transition">
-                    <Icon size={26} />
+                <div className="flex items-start justify-between">
+                  <div className="flex size-12 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-on-primary">
+                    <Icon size={22} strokeWidth={1.8} />
                   </div>
-
                   <ArrowUpRight
-                    className="text-gray-600 group-hover:text-emerald-500 transition"
-                    size={22}
+                    className="text-secondary/35 transition group-hover:text-primary"
+                    size={19}
                   />
                 </div>
-
-                <h3 className="text-xl font-semibold mt-8">
+                <h2 className="mt-8 text-lg font-semibold">
                   {workspace.title}
-                </h3>
-
-                <p className="text-gray-400 text-sm mt-3 leading-relaxed">
+                </h2>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-secondary/60">
                   {workspace.description}
                 </p>
-
-                <div className="mt-8 text-emerald-500 text-sm font-medium">
-                  Open workspace →
+                <div className="mt-6 flex items-center gap-2 text-xs font-medium text-primary">
+                  Open workspace{" "}
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </div>
               </button>
             );
           })}
-        </div>
-
-        <div className="mt-16 border-t border-white/10 pt-6 text-gray-600 text-xs">
-          PHANTOM LOYALTY © 2026
         </div>
       </main>
     </div>

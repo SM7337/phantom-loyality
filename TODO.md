@@ -8,4 +8,8 @@
 
 - Create a business - Done
 - The dashboard user interface, only businesses list - Done
-- Create the user interface functionality for business list - Doing
+- Create the user interface functionality for business list - Done
+- Business dashboard detail cards and others - Done
+- Navigation bar icons and responsive design - Done
+- Business creation page
+- Business editing page

@@ -1,118 +1,106 @@
-import {
-  Store,
-  Users,
-  Award,
-  TrendingUp,
-  Plus,
-  ChevronRight,
-} from "lucide-react";
-
 import { useNavigate } from "react-router";
+import {
+  ArrowRight,
+  Award,
+  ArrowUpRight,
+  Store,
+  TicketCheck,
+  Users,
+} from "lucide-react";
+import TransactionChart from "./components/TransactionChart";
+import LoyaltyPointsChart from "./components/LoyaltyPointsChart";
 
 function BusinessOverview() {
   const navigate = useNavigate();
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Heading */}
-      <div>
-        <p className="text-emerald-500 text-xs font-semibold tracking-[0.2em] mb-2">
-          BUSINESS WORKSPACE
-        </p>
-
-        <h1 className="text-3xl font-bold">Overview</h1>
-
-        <p className="text-gray-400 mt-2 text-sm">
-          Manage your businesses and monitor their performance.
-        </p>
+    <div className="mx-auto max-w-7xl space-y-8">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <p className="eyebrow">Business workspace</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Overview
+          </h1>
+          <p className="mt-2 text-sm text-secondary/60">
+            Your loyalty program, at a glance.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate("/business/businesses")}
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-sm font-medium transition hover:border-primary/30 hover:bg-surface-container-high"
+        >
+          View businesses <ArrowUpRight size={15} />
+        </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total Businesses"
+          title="Total businesses"
           value="0"
           icon={Store}
-          description="Registered businesses"
+          note="Registered businesses"
         />
-
         <StatCard
-          title="Total Customers"
+          title="Total customers"
           value="0"
           icon={Users}
-          description="Across all businesses"
+          note="Across all businesses"
         />
-
         <StatCard
-          title="Loyalty Points"
+          title="Loyalty points"
           value="0"
           icon={Award}
-          description="Points issued"
+          note="Points issued"
         />
-
         <StatCard
-          title="Growth"
-          value="0%"
-          icon={TrendingUp}
-          description="Compared to last month"
+          title="Redeemed Points"
+          value="0"
+          icon={TicketCheck}
+          note="Points redeemed for rewards"
         />
       </div>
 
-      {/* Business Management */}
-      <section className="bg-[#111816] border border-white/10 rounded-xl p-6">
-        <div className="flex items-center justify-between gap-4 mb-6">
+      <section className="surface-card overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-outline-variant/70 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="text-lg font-semibold">Business Management</h2>
-
-            <p className="text-sm text-gray-500 mt-1">
-              Manage your registered businesses.
+            <h2 className="text-sm font-semibold">Business management</h2>
+            <p className="mt-1 text-xs text-secondary/55">
+              A home for the businesses you manage.
             </p>
           </div>
-
           <button
+            type="button"
             onClick={() => navigate("/business/businesses")}
-            className="text-sm text-emerald-400 hover:text-emerald-300 flex items-center gap-2 transition"
+            className="inline-flex items-center gap-1 self-start text-xs font-medium text-primary transition hover:text-on-primary-container sm:self-auto"
           >
-            View all <ChevronRight size={16} />
+            Business directory <ArrowRight size={14} />
           </button>
         </div>
-
-        <div className="border border-dashed border-white/10 rounded-xl py-12 flex flex-col items-center text-center">
-          <div className="bg-emerald-500/10 p-4 rounded-xl mb-4">
-            <Store size={28} className="text-emerald-500" />
-          </div>
-
-          <h3 className="font-semibold text-white">Manage your businesses</h3>
-
-          <p className="text-gray-500 text-sm mt-2 max-w-sm">
-            View your registered businesses, manage their details and configure
-            their loyalty programs.
-          </p>
-
-          <button
-            onClick={() => navigate("/business/businesses")}
-            className="mt-6 flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-5 py-3 rounded-lg text-sm transition"
-          >
-            <Plus size={17} />
-            View Businesses
-          </button>
+        <div className="relative gap-12 flex min-h-72 flex-col items-center justify-center overflow-hidden px-6 py-12 text-center">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,#81d99b0b,transparent_56%)]"
+          />
+          <TransactionChart />
+          <LoyaltyPointsChart />
         </div>
       </section>
     </div>
   );
 }
 
-function StatCard({ title, value, icon: Icon, description }) {
+function StatCard({ title, value, icon: Icon, note }) {
   return (
-    <div className="bg-[#111816] border border-white/10 rounded-xl p-6 hover:border-emerald-500/30 transition">
-      <div className="flex justify-between items-center">
-        <p className="text-sm text-gray-400">{title}</p>
-        <Icon size={20} className="text-emerald-500" />
+    <div className="surface-card group p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/25">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium text-secondary/65">{title}</p>
+        <span className="flex size-8 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-high text-primary transition group-hover:border-primary/20 group-hover:bg-primary/10">
+          <Icon size={16} strokeWidth={1.8} />
+        </span>
       </div>
-
-      <h3 className="text-3xl font-bold mt-5">{value}</h3>
-
-      <p className="text-xs text-gray-500 mt-2">{description}</p>
+      <p className="mt-5 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1.5 text-xs text-secondary/45">{note}</p>
     </div>
   );
 }

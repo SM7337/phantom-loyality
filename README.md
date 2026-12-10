@@ -12,3 +12,9 @@
 - **Next task is to make a simple UI to log in, log out, etc...**
 - Done with the simple log in, sign up page and a dashboard. Not a real one. What's next?
 - Added Business list UI and dashboard is a little bit made.
+
+### 12/10/2026
+
+- Updated UI with GitHub Copilot and I must say this shit insane. Beautiful.
+- I need to design the business page like what to do in that page.
+- Added main business dashboard stuff. Now I'll add business manage thing where user can edit the business details and also get a specific overview.

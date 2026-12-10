@@ -2,48 +2,48 @@ import { NavLink } from "react-router";
 import {
   LayoutDashboard,
   Store,
-  Users,
-  Award,
-  CreditCard,
-  Settings,
 } from "lucide-react";
 
 const menus = {
   business: [
     { name: "Overview", path: "overview", icon: LayoutDashboard },
     { name: "Businesses", path: "businesses", icon: Store },
-    { name: "Customers", path: "customers", icon: Users },
-    { name: "Loyalty Program", path: "loyalty", icon: Award },
-    { name: "Subscription", path: "subscription", icon: CreditCard },
-    { name: "Settings", path: "settings", icon: Settings },
+  ],
+  cashier: [
+    { name: "Overview", path: ".", icon: LayoutDashboard },
+  ],
+  user: [
+    { name: "Overview", path: ".", icon: LayoutDashboard },
   ],
 };
 
 export default function Sidebar({ type }) {
+  const label = type === "user" ? "customer" : type;
+
   return (
-    <aside className="w-64 min-h-[calc(100vh-80px)] bg-[#111816] border-r border-white/10 p-5">
-      <p className="text-xs text-gray-500 tracking-widest mb-6 px-3">
-        {type.toUpperCase()} WORKSPACE
+    <aside className="w-full shrink-0 border-b border-outline-variant bg-surface-container-low/70 p-3 lg:min-h-[calc(100vh-68px)] lg:w-60 lg:border-b-0 lg:border-r lg:p-5">
+      <p className="mb-3 hidden px-3 pt-2 text-[10px] font-semibold tracking-[0.16em] text-secondary/50 lg:block">
+        {label.toUpperCase()} WORKSPACE
       </p>
 
-      <nav className="space-y-2">
+      <nav aria-label={`${label} workspace`} className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-1.5">
         {menus[type]?.map((item) => {
           const Icon = item.icon;
 
           return (
             <NavLink
-              key={item.path}
+              key={item.name}
               to={item.path}
               end
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${
+                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors lg:px-3 ${
                   isActive
-                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                    : "text-gray-400 hover:bg-white/5 hover:text-white"
+                    ? "border border-primary/15 bg-primary/10 text-primary"
+                    : "border border-transparent text-secondary/65 hover:bg-surface-container-high hover:text-on-surface"
                 }`
               }
             >
-              <Icon size={18} />
+              <Icon size={17} strokeWidth={1.8} />
               {item.name}
             </NavLink>
           );

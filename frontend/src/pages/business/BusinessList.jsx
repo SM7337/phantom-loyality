@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-
-import { Store, Plus, Search, ChevronRight, Loader2 } from "lucide-react";
+import {
+  Building2,
+  ChevronRight,
+  Loader2,
+  Plus,
+  Search,
+  Store,
+} from "lucide-react";
 
 function BusinessList() {
   const navigate = useNavigate();
-
   const [businesses, setBusinesses] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -15,16 +20,9 @@ function BusinessList() {
     const fetchBusinesses = async () => {
       try {
         const token = localStorage.getItem("token");
-
-        const response = await fetch(
-          "http://localhost:5000/api/business/my-businesses",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
+        const response = await fetch("/api/business/all", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data = await response.json();
 
         if (!response.ok) {
@@ -45,167 +43,187 @@ function BusinessList() {
   const filteredBusinesses = businesses.filter((business) =>
     business.businessName?.toLowerCase().includes(search.toLowerCase()),
   );
+  const activeCount = businesses.filter(
+    (business) => business.status === "active",
+  ).length;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-8">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-emerald-500 text-xs font-semibold tracking-[0.2em] mb-2">
-            BUSINESS MANAGEMENT
-          </p>
-
-          <h1 className="text-3xl font-bold">Your Businesses</h1>
-
-          <p className="text-gray-400 text-sm mt-2">
-            View and manage all your registered businesses.
+          <p className="eyebrow">Business management</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Your businesses
+          </h1>
+          <p className="mt-2 text-sm text-secondary/60">
+            A clear view of the businesses you manage.
           </p>
         </div>
-
         <button
+          type="button"
           onClick={() => navigate("/business/create")}
-          className="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-5 py-3 rounded-lg text-sm transition"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition hover:brightness-110"
         >
-          <Plus size={18} />
-          Add Business
+          <Plus size={16} /> Add business
         </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div className="bg-[#111816] border border-white/10 rounded-xl p-6">
-          <p className="text-gray-400 text-sm">Total Businesses</p>
-
-          <h2 className="text-3xl font-bold mt-3">{businesses.length}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="surface-card flex items-center justify-between p-5">
+          <div>
+            <p className="text-xs font-medium text-secondary/60">
+              Total businesses
+            </p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight">
+              {businesses.length}
+            </p>
+          </div>
+          <span className="flex size-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-high text-primary">
+            <Building2 size={19} />
+          </span>
         </div>
-
-        <div className="bg-[#111816] border border-white/10 rounded-xl p-6">
-          <p className="text-gray-400 text-sm">Active Businesses</p>
-
-          <h2 className="text-3xl font-bold mt-3 text-emerald-400">
-            {businesses.filter((b) => b.status === "active").length}
-          </h2>
+        <div className="surface-card flex items-center justify-between p-5">
+          <div>
+            <p className="text-xs font-medium text-secondary/60">
+              Active businesses
+            </p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight text-primary">
+              {activeCount}
+            </p>
+          </div>
+          <span className="flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+            <Store size={19} />
+          </span>
         </div>
       </div>
 
-      {/* Business List */}
-      <section className="bg-[#111816] border border-white/10 rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-white/10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+      <section className="surface-card overflow-hidden">
+        <div className="flex flex-col gap-4 border-b border-outline-variant/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="font-semibold">Business Directory</h2>
-
-            <p className="text-xs text-gray-500 mt-1">
-              Your registered businesses.
+            <h2 className="text-sm font-semibold">Business directory</h2>
+            <p className="mt-1 text-xs text-secondary/50">
+              Your registered businesses and their current status.
             </p>
           </div>
-
-          <div className="flex items-center gap-2 bg-[#0B0F0E] border border-white/10 rounded-lg px-3 py-2">
-            <Search size={17} className="text-gray-500" />
-
+          <label className="flex items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2.5 text-secondary/50 transition focus-within:border-primary/45 sm:w-64">
+            <Search size={15} />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search businesses..."
-              className="bg-transparent outline-none text-sm text-white placeholder:text-gray-600 w-full sm:w-52"
+              aria-label="Search businesses"
+              className="min-w-0 flex-1 bg-transparent text-xs text-on-surface outline-none placeholder:text-secondary/35"
             />
-          </div>
+          </label>
         </div>
 
         {loading ? (
-          <div className="py-16 flex justify-center items-center gap-3 text-gray-400">
-            <Loader2 className="animate-spin text-emerald-500" size={20} />
+          <div className="flex min-h-56 items-center justify-center gap-3 text-sm text-secondary/55">
+            <Loader2 className="animate-spin text-primary" size={18} />
             Loading businesses...
           </div>
         ) : error ? (
-          <div className="py-16 text-center">
-            <p className="text-red-400 text-sm">{error}</p>
+          <div
+            role="alert"
+            className="flex min-h-56 flex-col items-center justify-center px-6 text-center"
+          >
+            <span className="flex size-11 items-center justify-center rounded-xl border border-error/20 bg-error/10 text-error">
+              <Store size={19} />
+            </span>
+            <p className="mt-4 text-sm font-medium">
+              We couldn’t load your businesses.
+            </p>
+            <p className="mt-1 max-w-md text-xs leading-5 text-secondary/55">
+              {error}
+            </p>
           </div>
         ) : filteredBusinesses.length === 0 ? (
-          <div className="py-16 flex flex-col items-center text-center">
-            <div className="bg-emerald-500/10 p-4 rounded-xl mb-4">
-              <Store size={28} className="text-emerald-500" />
-            </div>
-
-            <h3 className="font-semibold">
-              {search ? "No businesses found" : "No businesses yet"}
+          <div className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
+              <Store size={21} />
+            </span>
+            <h3 className="mt-4 text-sm font-semibold">
+              {search ? "No businesses found" : "Your directory is ready"}
             </h3>
-
-            <p className="text-gray-500 text-sm mt-2">
+            <p className="mt-1 max-w-sm text-xs leading-5 text-secondary/55">
               {search
-                ? "Try searching with a different name."
-                : "Register your first business to get started."}
+                ? "Try another search to find the business you’re looking for."
+                : "When you register a business, it will appear here."}
             </p>
-
             {!search && (
               <button
+                type="button"
                 onClick={() => navigate("/business/create")}
-                className="mt-5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-5 py-3 rounded-lg text-sm transition"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-3.5 py-2 text-xs font-medium transition hover:border-primary/35 hover:bg-surface-container-high"
               >
-                <Plus size={16} className="inline mr-2" />
-                Add Business
+                <Plus size={14} /> Add a business
               </button>
             )}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-[#151D19] text-gray-500 text-xs uppercase tracking-wider">
+              <thead className="bg-surface-container-low text-[10px] font-medium uppercase tracking-[0.12em] text-secondary/45">
                 <tr>
-                  <th className="px-6 py-4">Business</th>
-                  <th className="px-6 py-4">Category</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">Created</th>
-                  <th className="px-6 py-4">Action</th>
+                  <th scope="col" className="px-5 py-3.5 sm:px-6">
+                    Business
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Category
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Status
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Added
+                  </th>
+                  <th scope="col" className="px-5 py-3.5"></th>
                 </tr>
               </thead>
-
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-outline-variant/60">
                 {filteredBusinesses.map((business) => (
                   <tr
                     key={business._id}
-                    className="hover:bg-white/[0.02] transition"
+                    className="transition hover:bg-surface-container-low/70"
                   >
-                    <td className="px-6 py-5">
+                    <td className="whitespace-nowrap px-5 py-4 sm:px-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                          <Store size={19} className="text-emerald-500" />
-                        </div>
-
-                        <span className="font-medium text-sm">
+                        <span className="flex size-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-high text-primary">
+                          <Store size={16} />
+                        </span>
+                        <span className="text-sm font-medium">
                           {business.businessName}
                         </span>
                       </div>
                     </td>
-
-                    <td className="px-6 py-5 text-sm text-gray-400">
-                      {business.businessType || "N/A"}
+                    <td className="whitespace-nowrap px-5 py-4 text-xs text-secondary/65">
+                      {business.businessType || "Not specified"}
                     </td>
-
-                    <td className="px-6 py-5">
+                    <td className="whitespace-nowrap px-5 py-4">
                       <span
-                        className={`text-xs px-3 py-1.5 rounded-full border ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium ${
                           business.status === "active"
-                            ? "text-emerald-400 bg-emerald-400/5 border-emerald-400/20"
-                            : "text-amber-400 bg-amber-400/5 border-amber-400/20"
+                            ? "border-primary/20 bg-primary/5 text-primary"
+                            : "border-warning/20 bg-warning/5 text-error"
                         }`}
                       >
-                        {business.status}
+                        <span className="size-1 rounded-full bg-current" />
+                        {business.status ? "Active" : "Inactive"}
                       </span>
                     </td>
-
-                    <td className="px-6 py-5 text-sm text-gray-400">
+                    <td className="whitespace-nowrap px-5 py-4 text-xs text-secondary/55">
                       {business.createdAt
                         ? new Date(business.createdAt).toLocaleDateString()
-                        : "N/A"}
+                        : "—"}
                     </td>
-
-                    <td className="px-6 py-5">
+                    <td className="whitespace-nowrap px-5 py-4">
                       <button
+                        type="button"
                         onClick={() => navigate(`/business/${business._id}`)}
-                        className="flex items-center gap-2 text-sm text-gray-400 hover:text-emerald-400 transition"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-secondary/60 transition hover:text-primary cursor-pointer"
                       >
-                        Manage <ChevronRight size={16} />
+                        Manage <ChevronRight size={14} />
                       </button>
                     </td>
                   </tr>
@@ -215,7 +233,7 @@ function BusinessList() {
           </div>
         )}
 
-        <div className="px-6 py-4 border-t border-white/10 text-xs text-gray-500">
+        <div className="border-t border-outline-variant/70 px-5 py-3.5 text-[11px] text-secondary/45 sm:px-6">
           Showing {filteredBusinesses.length} of {businesses.length} businesses
         </div>
       </section>

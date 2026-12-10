@@ -1,1 +1,196 @@
 @import "tailwindcss";
+
+:root {
+  /* Primary */
+  --md-primary: #81d99b;
+  --md-on-primary: #00391b;
+  --md-primary-container: #00522a;
+  --md-on-primary-container: #9cf5b5;
+
+  /* Secondary */
+  --md-secondary: #b7ccba;
+  --md-on-secondary: #243529;
+  --md-secondary-container: #394e3e;
+  --md-on-secondary-container: #d3e8d7;
+
+  /* Tertiary */
+  --md-tertiary: #a1cfd3;
+  --md-on-tertiary: #00363a;
+  --md-tertiary-container: #204d52;
+  --md-on-tertiary-container: #bcebf0;
+
+  /* Background */
+  --md-background: #000000;
+  --md-on-background: #eef5ee;
+
+  /* Surface */
+  --md-surface: #000000;
+  --md-on-surface: #eef5ee;
+  --md-surface-dim: #000000;
+  --md-surface-bright: #1f3026;
+
+  /* Surface Containers */
+  --md-surface-container-lowest: #000000;
+  --md-surface-container-low: #070d0a;
+  --md-surface-container: #0c1410;
+  --md-surface-container-high: #121d17;
+  --md-surface-container-highest: #18261e;
+
+  /* Borders */
+  --md-outline: #6c7a6e;
+  --md-outline-variant: #1f2b22;
+
+  /* Semantic */
+  --md-success: #81d99b;
+  --md-warning: #f4c66a;
+  --md-error: #ffb4ab;
+  --md-info: #9ccaff;
+
+  /* Interactive */
+  --md-hover: #81d99b14;
+  --md-focus: #81d99b;
+  --md-selected: #00522a;
+  --md-pressed: #81d99b24;
+  --md-disabled: #eef5ee4d;
+}
+
+@theme inline {
+  --color-primary: var(--md-primary);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+
+  --color-secondary: var(--md-secondary);
+  --color-on-secondary: var(--md-on-secondary);
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+
+  --color-tertiary: var(--md-tertiary);
+  --color-on-tertiary: var(--md-on-tertiary);
+  --color-tertiary-container: var(--md-tertiary-container);
+
+  --color-background: var(--md-background);
+  --color-on-background: var(--md-on-background);
+
+  --color-surface: var(--md-surface);
+  --color-on-surface: var(--md-on-surface);
+  --color-surface-dim: var(--md-surface-dim);
+  --color-surface-bright: var(--md-surface-bright);
+
+  --color-surface-container-lowest: var(--md-surface-container-lowest);
+  --color-surface-container-low: var(--md-surface-container-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-container-high: var(--md-surface-container-high);
+  --color-surface-container-highest: var(--md-surface-container-highest);
+
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+
+  --color-success: var(--md-success);
+  --color-warning: var(--md-warning);
+  --color-error: var(--md-error);
+  --color-info: var(--md-info);
+
+  --color-hover: var(--md-hover);
+  --color-focus: var(--md-focus);
+  --color-selected: var(--md-selected);
+  --color-pressed: var(--md-pressed);
+  --color-disabled: var(--md-disabled);
+}
+
+@layer base {
+  * {
+    border-color: var(--md-outline-variant);
+  }
+
+  html {
+    min-width: 320px;
+    background: var(--md-background);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background:
+      radial-gradient(ellipse at 50% -24rem, #81d99b12, transparent 55%),
+      var(--md-background);
+    color: var(--md-on-background);
+    font-family:
+      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--md-focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #81d99b45;
+    color: var(--md-on-background);
+  }
+}
+
+@layer components {
+  .surface-card {
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 1rem;
+    background: linear-gradient(145deg, #101913e8, #080d0aee);
+    box-shadow: 0 16px 50px #00000024;
+  }
+
+  .eyebrow {
+    color: var(--md-primary);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .grid-glow {
+    background-image:
+      linear-gradient(#eef5ee08 1px, transparent 1px),
+      linear-gradient(90deg, #eef5ee08 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .fade-up-delay {
+    animation: fade-up 750ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

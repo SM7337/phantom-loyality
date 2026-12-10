@@ -10,8 +10,8 @@ import Home from "./pages/Home";
 
 // Workspace layouts
 import BusinessDashboard from "./pages/business/BusinessDashboard";
-import CashierDashboard from "./pages/cashier/CashierDashboard";
-import UserDashboard from "./pages/user/UserDashboard";
+import CashierDashboard, { CashierOverview } from "./pages/cashier/CashierDashboard";
+import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
 
 // Business pages
 import BusinessList from "./pages/business/BusinessList";
@@ -89,7 +89,7 @@ const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <div>Cashier Overview</div>,
+            element: <CashierOverview />,
           },
         ],
       },
@@ -105,7 +105,7 @@ const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <div>User Overview</div>,
+            element: <UserOverview />,
           },
         ],
       },
