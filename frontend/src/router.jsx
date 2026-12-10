@@ -6,17 +6,18 @@ import App from "./App";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Home from "./pages/Home";
+import LoyaltyHome from "./pages/LoyaltyHome";
 
 // Workspace layouts
 import BusinessDashboard from "./pages/business/BusinessDashboard";
-import CashierDashboard, { CashierOverview } from "./pages/cashier/CashierDashboard";
+import CashierDashboard, {
+  CashierOverview,
+} from "./pages/cashier/CashierDashboard";
 import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
 
 // Business pages
 import BusinessList from "./pages/business/BusinessList";
 import BusinessOverview from "./pages/business/BusinessOverview";
-
 const router = createBrowserRouter([
   {
     path: "/",
@@ -24,7 +25,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Home />,
+        element: <LoyaltyHome />,
       },
 
       {

@@ -47,14 +47,11 @@ function Dashboard() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      <div
-        aria-hidden="true"
-        className="grid-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-      />
+      <div aria-hidden="true" className="grid-glow pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <header className="relative z-10 border-b border-outline-variant/70 px-5 sm:px-8">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary">
               <Swords size={19} />
             </span>
             <span className="text-sm font-semibold tracking-[0.13em]">

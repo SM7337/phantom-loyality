@@ -12,14 +12,14 @@ export default function Navbar() {
   const { user, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-outline-variant bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-outline-variant/70 bg-background/80 px-4 backdrop-blur-2xl sm:px-6 lg:px-8">
       <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-5">
         <NavLink to="/dashboard" className="flex shrink-0 items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary shadow-[0_0_28px_-8px_#3ef2a8]">
             <Swords size={19} strokeWidth={1.8} />
           </span>
-          <span className="text-sm font-semibold tracking-[0.12em] text-on-surface">
-            PHANTOM<span className="text-primary">.</span>
+          <span className="text-sm font-bold tracking-[0.16em] text-on-surface">
+            PHANTOM
           </span>
         </NavLink>
 

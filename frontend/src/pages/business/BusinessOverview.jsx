@@ -77,7 +77,7 @@ function BusinessOverview() {
             Business directory <ArrowRight size={14} />
           </button>
         </div>
-        <div className="relative gap-12 flex min-h-72 flex-col items-center justify-center overflow-hidden px-6 py-12 text-center">
+        <div className="relative gap-6 flex flex-col sm:flex-row min-h-72 items-center justify-center overflow-hidden px-6 py-12 text-center">
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,#81d99b0b,transparent_56%)]"

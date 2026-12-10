@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, BadgeCheck, Swords } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/useAuth";
-
-const input =
-  "mt-2 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-3 text-sm text-on-surface placeholder:text-secondary/35 transition focus:border-primary/60 focus:bg-surface-container";
 
 function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -29,59 +27,56 @@ function Login() {
   };
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1fr_0.9fr]">
-      <div aria-hidden="true" className="grid-glow pointer-events-none absolute inset-0 opacity-60" />
-      <section className="relative hidden flex-col justify-between border-r border-outline-variant/70 p-10 lg:flex xl:p-14">
-        <Link to="/" className="flex items-center gap-3 self-start">
-          <span className="flex size-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-            <Swords size={19} />
-          </span>
-          <span className="text-sm font-semibold tracking-[0.13em]">PHANTOM<span className="text-primary">.</span></span>
+    <main className="lh-auth-page">
+      <section className="lh-auth-story" aria-label="Phantom Loyalty">
+        <Link className="lh-logo lh-auth-logo" to="/" aria-label="Phantom Loyalty home">
+          PHANTOM<b>360</b>
         </Link>
-        <div className="relative z-10 max-w-xl">
-          <p className="eyebrow">Good to have you back</p>
-          <h1 className="mt-5 text-5xl font-semibold leading-[1.08] tracking-[-0.05em] xl:text-6xl">
+        <div className="lh-auth-orbit" aria-hidden="true">
+          <div className="lh-auth-orbit-ring">
+            <span>360</span>
+          </div>
+        </div>
+        <div className="lh-auth-story-copy">
+          <p className="lh-auth-kicker">Good to have you back</p>
+          <h1>
             Loyalty starts
             <br />
-            with <span className="text-primary">showing up.</span>
+            with <em>showing up.</em>
           </h1>
-          <p className="mt-6 max-w-md text-base leading-7 text-secondary/65">
+          <p className="lh-auth-story-text">
             Pick up where you left off. Your business, your team, and your
             community are right where you left them.
           </p>
-          <div className="mt-10 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low/75 p-4">
-            <span className="rounded-lg bg-primary/10 p-2.5 text-primary"><BadgeCheck size={19} /></span>
-            <div>
-              <p className="text-sm font-medium">One account, every workspace</p>
-              <p className="mt-1 text-xs text-secondary/55">Business tools and customer rewards together.</p>
-            </div>
+          <div className="lh-auth-proof">
+            <BadgeCheck size={20} />
+            <span>
+              <strong>One account, every workspace</strong>
+              <small>Business tools and customer rewards together.</small>
+            </span>
           </div>
         </div>
-        <p className="text-xs text-secondary/40">PHANTOM LOYALTY · EARN. COLLECT. REDEEM.</p>
+        <p className="lh-auth-footer-copy">Earn · Collect · Redeem · Ascend</p>
       </section>
 
-      <section className="relative flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
-        <Link to="/" className="absolute left-5 top-6 inline-flex items-center gap-2 text-xs text-secondary/55 transition hover:text-on-surface sm:left-8 lg:hidden">
+      <section className="lh-auth-panel">
+        <Link to="/" className="lh-auth-back">
           <ArrowLeft size={14} /> Back home
         </Link>
-        <div className="fade-up w-full max-w-[390px]">
-          <div className="mb-8 lg:hidden">
-            <span className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><Swords size={20} /></span>
-          </div>
-          <p className="eyebrow">Your workspace awaits</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">Welcome back</h2>
-          <p className="mt-2 text-sm text-secondary/60">Sign in to continue to Phantom Loyalty.</p>
+        <div className="lh-auth-card">
+          <p className="lh-auth-kicker">Your workspace awaits</p>
+          <h2>Welcome back</h2>
+          <p className="lh-auth-intro">Sign in to continue to Phantom Loyalty.</p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="lh-auth-form">
             {error && (
-              <p role="alert" className="rounded-lg border border-error/25 bg-error/10 px-4 py-3 text-sm text-error">
+              <p role="alert" className="lh-auth-error">
                 {error}
               </p>
             )}
-            <label className="block text-xs font-medium text-secondary/80">
+            <label className="lh-auth-field">
               Email address
               <input
-                className={input}
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -91,32 +86,40 @@ function Login() {
                 required
               />
             </label>
-            <label className="block text-xs font-medium text-secondary/80">
+            <label className="lh-auth-field">
               Password
-              <input
-                className={input}
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <span className="lh-auth-password">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
             </label>
             <button
               type="submit"
               disabled={busy}
-              className="group flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition hover:brightness-110 disabled:cursor-wait disabled:opacity-55"
+              className="lh-button lh-auth-submit"
             >
               {busy ? "Signing in..." : "Sign in"}
-              {!busy && <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />}
+              {!busy && <ArrowRight size={16} />}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-secondary/55">
+          <p className="lh-auth-switch">
             New to Phantom?{" "}
-            <Link to="/register" className="font-medium text-primary transition hover:text-on-primary-container">
+            <Link to="/register">
               Create an account
             </Link>
           </p>
