@@ -13,3 +13,7 @@
 - Navigation bar icons and responsive design - Done
 - Business creation page
 - Business editing page
+
+## UI/UX
+
+- Make it eye candy asf

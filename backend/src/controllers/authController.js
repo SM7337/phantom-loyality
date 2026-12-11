@@ -38,34 +38,42 @@ const signup = async (req, res, next) => {
     const phone = String(req.body.phone || "").trim();
 
     if (username.length < 3) {
-      return res
-        .status(400)
-        .json({ error: "Username must be at least 3 characters" });
+      return res.status(400).json({
+        id: "username",
+        error: "Username must be at least 3 characters",
+      });
     }
     if (name.length < 5) {
       return res
         .status(400)
-        .json({ error: "Name must be at least 5 characters" });
+        .json({ id: "name", error: "Name must be at least 5 characters" });
     }
 
     if (!/^\S+@\S+\.\S+$/.test(email))
-      return res.status(400).json({ error: "Invalid email address" });
+      return res
+        .status(400)
+        .json({ id: "email", error: "Invalid email address" });
+
+    if (!/^0\d{9}$/.test(phone)) {
+      return res.status(400).json({
+        id: "pn",
+        error: "The phone number must be a valid Sri Lankan number.",
+      });
+    }
 
     if (password.length < 8)
       return res
         .status(400)
-        .json({ error: "Password must be at least 8 characters" });
-
-    if (!/^0\d{9}$/.test(phone)) {
-      return res
-        .status(400)
-        .json({ error: "The phone number must be a valid Sri Lankan number." });
-    }
+        .json({ id: "pw", error: "Password must be at least 8 characters" });
 
     if (await User.exists({ email }))
-      return res.status(409).json({ error: "Email already registered" });
+      return res
+        .status(409)
+        .json({ id: "email", error: "Email already registered" });
     if (await User.exists({ username }))
-      return res.status(409).json({ error: "Username already taken" });
+      return res
+        .status(409)
+        .json({ id: "username", error: "Username already taken" });
 
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
