@@ -23,3 +23,4 @@
 ### 12/11/2026
 
 - Today I will be finishing Business side things and make the UI absolutely beautiful just watch.
+- Okay so a lot of stuff are done but the dashboard needs a fucking rework atp.

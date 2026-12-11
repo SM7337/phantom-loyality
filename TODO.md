@@ -11,9 +11,8 @@
 - Create the user interface functionality for business list - Done
 - Business dashboard detail cards and others - Done
 - Navigation bar icons and responsive design - Done
-- Business creation page
-- Business editing page
 
 ## UI/UX
 
-- Make it eye candy asf
+- Make it eye candy asf - Done
+- Make the dashboard funcitonality - Doing

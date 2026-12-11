@@ -1,125 +1,94 @@
 import { createBrowserRouter, Navigate } from "react-router";
 
-import { GuestRoute, ProtectedRoute } from "./components/RouteGuards";
+import { ProtectedRoute } from "./components/RouteGuards";
 
 import App from "./App";
 import Home from "./pages/Home";
-import Dashboard from "./pages/Dashboard";
 
-// Workspace layouts
 import BusinessDashboard from "./pages/business/BusinessDashboard";
-import CashierDashboard, {
-  CashierOverview,
-} from "./pages/cashier/CashierDashboard";
-import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
-
-// Business pages
 import BusinessList from "./pages/business/BusinessList";
 import BusinessOverview from "./pages/business/BusinessOverview";
 
-// const router = createBrowserRouter([
-//   {
-//     path: "/",
-//     element: <App />,
-//     children: [
-//       {
-//         index: true,
-//         element: <LoyaltyHome />,
-//       },
+import CashierDashboard, {
+  CashierOverview,
+} from "./pages/cashier/CashierDashboard";
 
-//       {
-//         path: "dashboard",
-//         element: (
-//           <ProtectedRoute>
-//             <Dashboard />
-//           </ProtectedRoute>
-//         ),
-//       },
+import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
 
-//       {
-//         path: "login",
-//         element: (
-//           <GuestRoute>
-//             <Login />
-//           </GuestRoute>
-//         ),
-//       },
+import {
+  Purchases,
+  Customers,
+  Rewards,
+  Rules,
+  Messages,
+  Billing,
+} from "./pages/business/BusinessPages";
 
-//       {
-//         path: "register",
-//         element: (
-//           <GuestRoute>
-//             <Register />
-//           </GuestRoute>
-//         ),
-//       },
-
-//       // BUSINESS WORKSPACE
-//       {
-//         path: "business",
-//         element: (
-//           <ProtectedRoute>
-//             <BusinessDashboard />
-//           </ProtectedRoute>
-//         ),
-//         children: [
-//           {
-//             index: true,
-//             element: <Navigate to="overview" replace />,
-//           },
-//           {
-//             path: "overview",
-//             element: <BusinessOverview />,
-//           },
-//           {
-//             path: "businesses",
-//             element: <BusinessList />,
-//           },
-//         ],
-//       },
-
-//       // CASHIER WORKSPACE
-//       {
-//         path: "cashier",
-//         element: (
-//           <ProtectedRoute>
-//             <CashierDashboard />
-//           </ProtectedRoute>
-//         ),
-//         children: [
-//           {
-//             index: true,
-//             element: <CashierOverview />,
-//           },
-//         ],
-//       },
-
-//       // USER WORKSPACE
-//       {
-//         path: "user",
-//         element: (
-//           <ProtectedRoute>
-//             <UserDashboard />
-//           </ProtectedRoute>
-//         ),
-//         children: [
-//           {
-//             index: true,
-//             element: <UserOverview />,
-//           },
-//         ],
-//       },
-//     ],
-//   },
-// ]);
-
+// Gotta change whole thing after adding other dashes
 const router = createBrowserRouter([
-  { path: "/", element: <Home /> }, // homepage on its own
   {
-    element: <App />, // remove path: "/" here
+    path: "/",
+    element: <Home />,
+  },
+  {
+    element: <App />,
     children: [
-      // remove the { index: true, element: <LoyaltyHome /> } entry
-      // keep everything else exactly as it is
+      {
+        path: "dashboard",
+        element: (
+          <ProtectedRoute>
+            <BusinessDashboard />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="business/overview" replace />,
+          },
+          {
+            path: "business/overview",
+            element: <BusinessOverview />,
+          },
+          {
+            path: "business/businesses",
+            element: <BusinessList />,
+          },
+          {
+            path: "business/purchases",
+            element: <Purchases />,
+          },
+          {
+            path: "business/customers",
+            element: <Customers />,
+          },
+          {
+            path: "business/rewards",
+            element: <Rewards />,
+          },
+          {
+            path: "business/rules",
+            element: <Rules />,
+          },
+          {
+            path: "business/messages",
+            element: <Messages />,
+          },
+          {
+            path: "business/billing",
+            element: <Billing />,
+          },
+          {
+            path: "cashier",
+            element: <CashierDashboard />,
+            children: [{ index: true, element: <CashierOverview /> }],
+          },
+          {
+            path: "user",
+            element: <UserDashboard />,
+            children: [{ index: true, element: <UserOverview /> }],
+          },
+        ],
+      },
     ],
   },
 ]);

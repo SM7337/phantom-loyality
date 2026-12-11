@@ -1,112 +1,100 @@
-import { useNavigate } from "react-router";
-import {
-  ArrowRight,
-  Award,
-  ArrowUpRight,
-  Store,
-  TicketCheck,
-  Users,
-} from "lucide-react";
-import TransactionChart from "./components/TransactionChart";
-import LoyaltyPointsChart from "./components/LoyaltyPointsChart";
+import { useOutletContext } from "react-router";
+import { ScopeToggle, Top, rs } from "./BusinessPages";
 
-function BusinessOverview() {
-  const navigate = useNavigate();
+// TODO: replace with totals from your API
+const SAMPLE_STATS = {
+  sales: 184500,
+  purchases: 32,
+  issued: 1845,
+  redeemed: 600,
+  redemptions: 4,
+  members: 8,
+};
+const SAMPLE_WEEK = [
+  ["Sat", 18000],
+  ["Sun", 26000],
+  ["Mon", 14000],
+  ["Tue", 22000],
+  ["Wed", 31000],
+  ["Thu", 27000],
+  ["Fri", 46500],
+];
+const SAMPLE_TOP = [
+  ["Nimali Perera", 48200],
+  ["Kasun Silva", 41750],
+  ["Ayesha Fernando", 36900],
+  ["Dinesh Jayasuriya", 29300],
+  ["Tharushi Wijesinghe", 24100],
+];
 
+function Stat({ label, value, note }) {
   return (
-    <div className="mx-auto max-w-7xl space-y-10">
-      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="lh-app-kicker">Business workspace</p>
-          <h1 className="lh-app-title">
-            Over<em>view</em>
-          </h1>
-          <p className="lh-app-sub">Your loyalty program, at a glance.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate("/business/businesses")}
-          className="lh-button lh-button--outline self-start sm:self-auto"
-        >
-          View businesses <ArrowUpRight size={15} />
-        </button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Total businesses"
-          value="0"
-          icon={Store}
-          note="Registered businesses"
-          accent
-        />
-        <StatCard
-          title="Total customers"
-          value="0"
-          icon={Users}
-          note="Across all businesses"
-        />
-        <StatCard
-          title="Loyalty points"
-          value="0"
-          icon={Award}
-          note="Points issued"
-        />
-        <StatCard
-          title="Redeemed points"
-          value="0"
-          icon={TicketCheck}
-          note="Points redeemed for rewards"
-          accent
-        />
-      </div>
-
-      <section className="lh-panel overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[var(--lh-border)] p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="lh-card-title">Activity</h2>
-            <p className="mt-2 text-xs text-[var(--lh-muted)]">
-              Transactions and points across the businesses you manage.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/business/businesses")}
-            className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary transition hover:gap-2.5 sm:self-auto"
-          >
-            Business directory <ArrowRight size={15} />
-          </button>
-        </div>
-        <div className="flex flex-col gap-8 p-6 lg:flex-row lg:items-stretch">
-          <div className="min-w-0 w-full flex-1">
-            <TransactionChart />
-          </div>
-          <div className="min-w-0 w-full flex-1">
-            <LoyaltyPointsChart />
-          </div>
-        </div>
-      </section>
+    <div className="cd kp">
+      <small>{label}</small>
+      <b>{value}</b>
+      <small>{note}</small>
     </div>
   );
 }
 
-function StatCard({ title, value, icon: Icon, note, accent }) {
+export default function BusinessOverview() {
+  const { scope, current } = useOutletContext(); // scopeIds is also available for your future API calls
+  const s = SAMPLE_STATS;
+  const max = Math.max(1, ...SAMPLE_WEEK.map(([, v]) => v));
+  const used = s.issued ? (s.redeemed / s.issued) * 100 : 0;
+
   return (
-    <div
-      className={`lh-panel lh-panel--lift lh-stat${accent ? " lh-panel--accent" : ""}`}
-    >
-      <div className="lh-stat-top">
-        <span className="lh-stat-label">{title}</span>
-        <span className="lh-icon-chip">
-          <Icon size={18} strokeWidth={1.8} />
-        </span>
+    <>
+      <Top
+        kicker={
+          scope === "all"
+            ? "All businesses"
+            : (current?.businessName ?? "Business workspace")
+        }
+        title="Overview"
+      >
+        <ScopeToggle />
+      </Top>
+      <div className="g g4">
+        <Stat
+          label="Total sales"
+          value={rs(s.sales)}
+          note={`${s.purchases} purchases`}
+        />
+        <Stat label="Points issued" value={s.issued.toLocaleString("en-US")} />
+        <Stat
+          label="Points redeemed"
+          value={s.redeemed.toLocaleString("en-US")}
+          note={`${s.redemptions} redemptions`}
+        />
+        <Stat label="Members" value={s.members} />
       </div>
-      <div>
-        <p className="lh-stat-value">{value}</p>
-        <p className="lh-stat-note">{note}</p>
+      <div className="g g2">
+        <div className="cd">
+          <h3>Sales · last 7 days</h3>
+          <div className="chart">
+            {SAMPLE_WEEK.map(([day, v]) => (
+              <div
+                key={day}
+                style={{ height: Math.max((v / max) * 100, 3) + "%" }}
+              >
+                <em>{Math.round(v / 1000)}k</em>
+                <span>{day}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="cd">
+          <h3>Top customers</h3>
+          {SAMPLE_TOP.map(([name, total], i) => (
+            <div className="cu" key={name}>
+              <span className="rk">{i + 1}</span>
+              <span>{name}</span>
+              <b>{rs(total)}</b>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
-
-export default BusinessOverview;
