@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
 
 async function api(path, body) {
-  const res = await fetch(`/api/auth/${path}`, {
+  const res = await fetch(`/api/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -14,7 +14,7 @@ async function api(path, body) {
   if (!res.ok) {
     const err = new Error(data.error || "Request failed");
     err.id = data.id || "null";
-    err.error = data.error;
+    err.error = data.error || "null";
     throw err;
   }
 
@@ -33,13 +33,18 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) =>
-    setUser((await api("login", { email, password })).user);
+    setUser((await api("auth/login", { email, password })).user);
 
-  const signup = async (form) => setUser((await api("signup", form)).user);
+  const signup = async (form) => setUser((await api("auth/signup", form)).user);
 
   const logout = async () => {
-    await api("logout", {});
+    await api("auth/logout", {});
     setUser(null);
+  };
+
+  const getUserData = async () => {
+    const data = await api("userdata");
+    return data;
   };
 
   return (

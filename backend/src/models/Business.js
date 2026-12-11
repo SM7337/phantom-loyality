@@ -14,7 +14,11 @@ const businessSchema = new mongoose.Schema(
       trim: true,
     },
 
-    description: String,
+    pointsPer100: {
+      type: Number,
+      required: true,
+      default: 100,
+    },
   },
   { timestamps: true },
 );
