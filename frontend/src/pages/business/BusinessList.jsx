@@ -43,69 +43,60 @@ function BusinessList() {
   const filteredBusinesses = businesses.filter((business) =>
     business.businessName?.toLowerCase().includes(search.toLowerCase()),
   );
-  const activeCount = businesses.filter(
-    (business) => business.status === "active",
-  ).length;
+  const isActive = (business) => business.status === "active";
+  const activeCount = businesses.filter(isActive).length;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-7xl space-y-10">
+      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <p className="eyebrow">Business management</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Your businesses
+          <p className="lh-app-kicker">Business management</p>
+          <h1 className="lh-app-title">
+            Your <em>businesses</em>
           </h1>
-          <p className="mt-2 text-sm text-secondary/60">
+          <p className="lh-app-sub">
             A clear view of the businesses you manage.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate("/business/create")}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition hover:brightness-110"
+          className="lh-button self-start sm:self-auto"
         >
           <Plus size={16} /> Add business
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="surface-card flex items-center justify-between p-5">
-          <div>
-            <p className="text-xs font-medium text-secondary/60">
-              Total businesses
-            </p>
-            <p className="mt-3 text-3xl font-semibold tracking-tight">
-              {businesses.length}
-            </p>
+        <div className="lh-panel lh-stat">
+          <div className="lh-stat-top">
+            <span className="lh-stat-label">Total businesses</span>
+            <span className="lh-icon-chip">
+              <Building2 size={18} />
+            </span>
           </div>
-          <span className="flex size-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-high text-primary">
-            <Building2 size={19} />
-          </span>
+          <p className="lh-stat-value">{businesses.length}</p>
         </div>
-        <div className="surface-card flex items-center justify-between p-5">
-          <div>
-            <p className="text-xs font-medium text-secondary/60">
-              Active businesses
-            </p>
-            <p className="mt-3 text-3xl font-semibold tracking-tight text-primary">
-              {activeCount}
-            </p>
+        <div className="lh-panel lh-panel--accent lh-stat">
+          <div className="lh-stat-top">
+            <span className="lh-stat-label">Active businesses</span>
+            <span className="lh-icon-chip">
+              <Store size={18} />
+            </span>
           </div>
-          <span className="flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
-            <Store size={19} />
-          </span>
+          <p className="lh-stat-value">{activeCount}</p>
         </div>
       </div>
 
-      <section className="surface-card overflow-hidden">
-        <div className="flex flex-col gap-4 border-b border-outline-variant/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <section className="lh-panel overflow-hidden">
+        <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold">Business directory</h2>
-            <p className="mt-1 text-xs text-secondary/50">
+            <h2 className="lh-card-title">Business directory</h2>
+            <p className="mt-2 text-xs text-[var(--lh-muted)]">
               Your registered businesses and their current status.
             </p>
           </div>
-          <label className="flex items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2.5 text-secondary/50 transition focus-within:border-primary/45 sm:w-64">
+          <label className="lh-search sm:w-72">
             <Search size={15} />
             <input
               type="search"
@@ -113,13 +104,12 @@ function BusinessList() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search businesses..."
               aria-label="Search businesses"
-              className="min-w-0 flex-1 bg-transparent text-xs text-on-surface outline-none placeholder:text-secondary/35"
             />
           </label>
         </div>
 
         {loading ? (
-          <div className="flex min-h-56 items-center justify-center gap-3 text-sm text-secondary/55">
+          <div className="flex min-h-56 items-center justify-center gap-3 text-sm text-[var(--lh-muted)]">
             <Loader2 className="animate-spin text-primary" size={18} />
             Loading businesses...
           </div>
@@ -128,25 +118,25 @@ function BusinessList() {
             role="alert"
             className="flex min-h-56 flex-col items-center justify-center px-6 text-center"
           >
-            <span className="flex size-11 items-center justify-center rounded-xl border border-error/20 bg-error/10 text-error">
-              <Store size={19} />
+            <span className="lh-icon-chip border-error/30 text-error">
+              <Store size={18} />
             </span>
-            <p className="mt-4 text-sm font-medium">
+            <p className="mt-4 text-sm font-semibold">
               We couldn’t load your businesses.
             </p>
-            <p className="mt-1 max-w-md text-xs leading-5 text-secondary/55">
+            <p className="mt-1 max-w-md text-xs leading-5 text-[var(--lh-muted)]">
               {error}
             </p>
           </div>
         ) : filteredBusinesses.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
-              <Store size={21} />
+            <span className="lh-icon-chip size-14">
+              <Store size={22} />
             </span>
-            <h3 className="mt-4 text-sm font-semibold">
+            <h3 className="lh-card-title mt-5">
               {search ? "No businesses found" : "Your directory is ready"}
             </h3>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-secondary/55">
+            <p className="mt-2 max-w-sm text-sm text-[var(--lh-muted)]">
               {search
                 ? "Try another search to find the business you’re looking for."
                 : "When you register a business, it will appear here."}
@@ -155,75 +145,61 @@ function BusinessList() {
               <button
                 type="button"
                 onClick={() => navigate("/business/create")}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-3.5 py-2 text-xs font-medium transition hover:border-primary/35 hover:bg-surface-container-high"
+                className="lh-button lh-button--outline lh-button--sm mt-6"
               >
                 <Plus size={14} /> Add a business
               </button>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-surface-container-low text-[10px] font-medium uppercase tracking-[0.12em] text-secondary/45">
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="lh-table">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-5 py-3.5 sm:px-6">
-                    Business
+                  <th scope="col">Business</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Added</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
                   </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Category
-                  </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Status
-                  </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Added
-                  </th>
-                  <th scope="col" className="px-5 py-3.5"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/60">
+              <tbody>
                 {filteredBusinesses.map((business) => (
-                  <tr
-                    key={business._id}
-                    className="transition hover:bg-surface-container-low/70"
-                  >
-                    <td className="whitespace-nowrap px-5 py-4 sm:px-6">
+                  <tr key={business._id}>
+                    <td>
                       <div className="flex items-center gap-3">
-                        <span className="flex size-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-high text-primary">
+                        <span className="lh-row-icon">
                           <Store size={16} />
                         </span>
-                        <span className="text-sm font-medium">
+                        <span className="font-semibold">
                           {business.businessName}
                         </span>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-secondary/65">
+                    <td className="lh-cell-muted">
                       {business.businessType || "Not specified"}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4">
+                    <td>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium ${
-                          business.status === "active"
-                            ? "border-primary/20 bg-primary/5 text-primary"
-                            : "border-warning/20 bg-warning/5 text-error"
-                        }`}
+                        className={`lh-pill ${isActive(business) ? "lh-pill--on" : "lh-pill--off"}`}
                       >
-                        <span className="size-1 rounded-full bg-current" />
-                        {business.status ? "Active" : "Inactive"}
+                        {isActive(business) ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-secondary/55">
+                    <td className="lh-cell-muted">
                       {business.createdAt
                         ? new Date(business.createdAt).toLocaleDateString()
                         : "—"}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4">
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() => navigate(`/business/${business._id}`)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-secondary/60 transition hover:text-primary cursor-pointer"
+                        className="lh-row-link"
                       >
-                        Manage <ChevronRight size={14} />
+                        Manage <ChevronRight size={15} />
                       </button>
                     </td>
                   </tr>
@@ -233,7 +209,7 @@ function BusinessList() {
           </div>
         )}
 
-        <div className="border-t border-outline-variant/70 px-5 py-3.5 text-[11px] text-secondary/45 sm:px-6">
+        <div className="border-t border-[var(--lh-border)] px-6 py-4 text-xs text-[var(--lh-muted)]">
           Showing {filteredBusinesses.length} of {businesses.length} businesses
         </div>
       </section>

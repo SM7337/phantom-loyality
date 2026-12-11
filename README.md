@@ -18,3 +18,4 @@
 - Updated UI with GitHub Copilot and I must say this shit insane. Beautiful.
 - I need to design the business page like what to do in that page.
 - Added main business dashboard stuff. Now I'll add business manage thing where user can edit the business details and also get a specific overview.
+- I reworked the whole user interface to make it eye candy.
