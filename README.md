@@ -24,3 +24,10 @@
 
 - Today I will be finishing Business side things and make the UI absolutely beautiful just watch.
 - Okay so a lot of stuff are done but the dashboard needs a fucking rework atp.
+- Currently Business dashboard has no functions.
+- I finished fixing and adding business adding, renaming stuff from Business panel of dashboard.
+- Next I'll work on point rules thing.
+- I finished the rules page too.
+- I'm gonna fix the React issue in BusinessDashboard.jsx and call it day.
+- Okay I will fix the rewards page next.
+- After that work on the cashier dashboard, should be simple and will fix most of the things needed for Business and Cashier. Then I can simply work on user.

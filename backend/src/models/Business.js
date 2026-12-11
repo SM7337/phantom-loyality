@@ -14,7 +14,7 @@ const businessSchema = new mongoose.Schema(
       trim: true,
     },
 
-    pointsPer100: {
+    pph: {
       type: Number,
       required: true,
       default: 100,

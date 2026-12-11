@@ -15,4 +15,8 @@
 ## UI/UX
 
 - Make it eye candy asf - Done
+- Return data of the user - Done
 - Make the dashboard funcitonality - Doing
+- Fix rules page - Done
+- Fix the rewards page - Doing
+- Add notifications to dashboard - Todo

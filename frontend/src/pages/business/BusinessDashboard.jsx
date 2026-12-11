@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  useLocation,
+  useOutletContext,
+} from "react-router";
 import {
   CreditCard,
   Gift,
@@ -15,7 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
-import { PLANS } from "./BusinessPages";
 
 const NAV = [
   ["overview", "Overview", LayoutDashboard],
@@ -36,80 +42,55 @@ const WORKSPACES = [
 ];
 
 export default function BusinessDashboard() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, newBusiness, updateBusinessName } = useAuth();
+  const { userData, refreshUserData, isLoading } = useOutletContext();
+
+  const [selectedBusinessId, setSelectedBusinessId] = useState(0);
+
   const [open, setOpen] = useState(false); // mobile sidebar
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
   const { pathname } = useLocation();
 
-  const [businesses, setBusinesses] = useState([]);
-  const [fetching, setFetching] = useState(true);
-  const [error, setError] = useState("");
-  const [selectedId, setSelectedId] = useState(() =>
-    localStorage.getItem("businessId"),
-  );
   const [scope, setScopeState] = useState(
     () => localStorage.getItem("overviewScope") ?? "current",
   ); // "current" | "all"
-  const current = businesses.find((b) => b._id === selectedId) ?? businesses[0];
-  const scopeIds =
-    scope === "all"
-      ? businesses.map((b) => b._id)
-      : current
-        ? [current._id]
-        : [];
 
   useEffect(() => {
     if (!user) return;
-    const load = async () => {
-      try {
-        // TODO: check this. Your AuthProvider logs in with cookies and never saves a "token".
-        const token = localStorage.getItem("token");
-        const response = await fetch("/api/business/all", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await response.json();
-        if (!response.ok)
-          throw new Error(data.message || "Failed to fetch businesses");
-        setBusinesses(data.businesses || []);
-        setError("");
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setFetching(false);
-      }
-    };
-    load();
-  }, [user]);
-
-  const select = (id) => {
-    setSelectedId(id);
-    localStorage.setItem("businessId", id);
-  };
+    refreshUserData();
+  }, [user, refreshUserData]);
 
   const setScope = (value) => {
     setScopeState(value);
     localStorage.setItem("overviewScope", value);
   };
 
-  const addBusiness = (name) => {
-    // TODO: POST { businessName: name } to your API and add the business it returns instead
-    const business = {
-      _id: `local-${Date.now()}`,
-      businessName: name,
-      plan: "free",
-    };
-    setBusinesses((list) => [...list, business]);
+  const addBusiness = async (name) => {
+    try {
+      const result = await newBusiness(name);
+
+      await refreshUserData();
+
+      return result;
+    } catch (error) {
+      console.error("Failed to create business:", error);
+      throw error;
+    }
   };
 
-  const renameBusiness = (id, name) => {
-    // TODO: PATCH { businessName: name } to your API for this id
-    setBusinesses((list) =>
-      list.map((b) => (b._id === id ? { ...b, businessName: name } : b)),
-    );
+  const renameBusiness = async (id, name) => {
+    try {
+      const result = await updateBusinessName(id, name);
+
+      await refreshUserData();
+
+      return result;
+    } catch (error) {
+      console.error("Failed to rename business:", error);
+      throw error;
+    }
   };
 
-  // close the mobile sidebar after changing page, or with Escape
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     addEventListener("keydown", onKey);
@@ -122,14 +103,18 @@ export default function BusinessDashboard() {
         <p className="mn mut">Loading your workspace...</p>
       </div>
     );
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/" replace />;
+
+  const current =
+    userData?.businesses?.find(
+      (business) => business._id === selectedBusinessId,
+    ) ?? userData?.businesses?.[0];
 
   const logo = (
     <div className="lg">
       PHANTOM <b>LOYALTY</b>
     </div>
   );
-  const planKey = current?.plan in PLANS ? current.plan : "free";
   const pos = hover ?? 0;
 
   return (
@@ -167,7 +152,12 @@ export default function BusinessDashboard() {
             <X />
           </button>
         </div>
-        {NAV.map(([to, label, Icon]) => (
+        {NAV.filter(([to]) => {
+          if (!userData?.businesses?.length) {
+            return to === "businesses";
+          }
+          return true;
+        }).map(([to, label, Icon]) => (
           <NavLink key={to} to={`/dashboard/business/${to}`} className="nv">
             <Icon />
             {label}
@@ -212,32 +202,31 @@ export default function BusinessDashboard() {
           <small>Current business</small>
           <b>
             {current?.businessName ??
-              (fetching ? "Loading..." : "No business yet")}
+              (isLoading ? "Loading..." : "No business yet")}
           </b>
-          {current && (
-            <span className={`bd ${planKey === "free" ? "y" : ""}`}>
-              {PLANS[planKey].label} plan
-            </span>
-          )}
+          {/* {current && (
+
+          )} */}
         </Link>
         <div className="me">
-          <b>{user.name || user.email}</b>Business owner
+          <b>{user.name || user.email}</b>
+          {/* y for free else none */}
+          <span className={`bd`}>PREMIUM</span>
         </div>
       </aside>
 
       <main className="mn" key={pathname}>
         <Outlet
           context={{
-            businesses,
+            userData,
             current,
-            fetching,
-            error,
-            select,
             addBusiness,
             renameBusiness,
             scope,
             setScope,
-            scopeIds,
+            isLoading,
+            selectedBusinessId,
+            setSelectedBusinessId,
           }}
         />
       </main>

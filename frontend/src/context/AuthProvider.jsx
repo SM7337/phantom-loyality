@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
 
-async function api(path, body) {
+async function api(method, path, body) {
   const res = await fetch(`/api/${path}`, {
-    method: body === undefined ? "GET" : "POST",
+    method: method,
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: method === "GET" ? undefined : JSON.stringify(body),
   });
 
   const data = await res.json().catch(() => ({}));
@@ -26,29 +26,57 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api("me")
+    api("GET", "auth/me")
       .then((d) => setUser(d.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email, password) =>
-    setUser((await api("auth/login", { email, password })).user);
+    setUser((await api("POST", "auth/login", { email, password })).user);
 
-  const signup = async (form) => setUser((await api("auth/signup", form)).user);
+  const signup = async (form) =>
+    setUser((await api("POST", "auth/signup", form)).user);
 
   const logout = async () => {
-    await api("auth/logout", {});
+    await api("POST", "auth/logout", {});
     setUser(null);
   };
 
+  const newBusiness = async (name) => {
+    return await api("POST", "user/business/create", { businessName: name });
+  };
+
+  const updateBusinessName = async (id, name) => {
+    return await api("PATCH", "user/business/rename", {
+      bid: id,
+      newName: name,
+    });
+  };
+
   const getUserData = async () => {
-    const data = await api("userdata");
+    const data = await api("GET", "user/data", {});
     return data;
   };
 
+  const updatePph = async (id, pph) => {
+    return await api("PATCH", "user/business/pph", { id: id, pph: pph });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        signup,
+        logout,
+        newBusiness,
+        updateBusinessName,
+        getUserData,
+        updatePph,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

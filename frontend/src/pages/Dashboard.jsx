@@ -1,0 +1,58 @@
+import { useAuth } from "../context/useAuth";
+import { useEffect, useState, useCallback } from "react";
+import { Outlet } from "react-router";
+
+export default function Dashboard() {
+  const { getUserData } = useAuth();
+
+  const [userData, setUserData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const refreshUserData = useCallback(async () => {
+    setIsLoading(true);
+
+    try {
+      const data = await getUserData();
+      setUserData(data);
+      return data;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [getUserData]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        const data = await getUserData();
+
+        if (!cancelled) {
+          setUserData(data);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getUserData]);
+
+  if (isLoading && !userData) {
+    return <p>Loading...</p>;
+  }
+
+  return (
+    <div className="dashboard">
+      <Outlet context={{ userData, refreshUserData, isLoading }} />
+    </div>
+  );
+}

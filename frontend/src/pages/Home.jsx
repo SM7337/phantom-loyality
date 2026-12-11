@@ -73,15 +73,6 @@ const TOP = [
   ["Dinesh Jayasuriya", 29300],
   ["Tharushi Wijesinghe", 24100],
 ];
-const WEEK = [
-  ["Mon", 34],
-  ["Tue", 48],
-  ["Wed", 41],
-  ["Thu", 62],
-  ["Fri", 85],
-  ["Sat", 100],
-  ["Sun", 72],
-];
 const PLANS = [
   [
     "Free",
@@ -412,7 +403,7 @@ export default function Home() {
   const earn = a > 0 ? Math.floor(Math.floor(a) / 100) * rate : 0;
   const next = REWARDS.find((r) => r[1] > points);
   const shownBal = useCount(points, 600);
-  const heroPts = useCount(load >= 100 ? 750 : 0, 1800);
+  const heroPts = useCount(load >= 100 ? 737 : 0, 1800);
 
   const say = (msg) => setToast((t) => ({ msg, n: t.n + 1 }));
   const wobble = (key) => {
@@ -787,23 +778,9 @@ export default function Home() {
                 <div className="cu" key={n}>
                   <span className="r">{i + 1}</span>
                   <span className="n">{n}</span>
-                  <b>Rs. {fmt(total)}</b>
+                  <b>{fmt(total)} LKR</b>
                 </div>
               ))}
-            </div>
-            <div className="ch rv">
-              <b>Weekly sales</b>{" "}
-              <small style={{ color: "var(--mut)" }}>· Rs. thousands</small>
-              <div className="chart">
-                {WEEK.map(([d, h], i) => (
-                  <div
-                    key={d}
-                    style={{ "--h": h + "%", transitionDelay: i * 90 + "ms" }}
-                  >
-                    <span>{d}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>

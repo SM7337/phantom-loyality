@@ -4,7 +4,7 @@ const connectDatabase = require("./config/database");
 const cookieParser = require("cookie-parser");
 const passport = require("./config/passport.js");
 const authRouter = require("./routes/authRouter");
-const businessRouter = require("./routes/businessRouter");
+const userRouter = require("./routes/userRouter");
 
 const app = express();
 
@@ -16,7 +16,7 @@ app.use(cookieParser()); // must come before passport, since the JWT strategy re
 app.use(passport.initialize());
 
 app.use("/api/auth", authRouter);
-app.use("/api/business", businessRouter);
+app.use("/api/user", userRouter);
 
 // Test route
 app.get("/api/health", (req, res) => {

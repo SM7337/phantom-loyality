@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./components/RouteGuards";
 
 import App from "./App";
 import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
 
 import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessList from "./pages/business/BusinessList";
@@ -24,7 +25,6 @@ import {
   Billing,
 } from "./pages/business/BusinessPages";
 
-// Gotta change whole thing after adding other dashes
 const router = createBrowserRouter([
   {
     path: "/",
@@ -37,7 +37,7 @@ const router = createBrowserRouter([
         path: "dashboard",
         element: (
           <ProtectedRoute>
-            <BusinessDashboard />
+            <Dashboard />
           </ProtectedRoute>
         ),
         children: [
@@ -46,36 +46,18 @@ const router = createBrowserRouter([
             element: <Navigate to="business/overview" replace />,
           },
           {
-            path: "business/overview",
-            element: <BusinessOverview />,
-          },
-          {
-            path: "business/businesses",
-            element: <BusinessList />,
-          },
-          {
-            path: "business/purchases",
-            element: <Purchases />,
-          },
-          {
-            path: "business/customers",
-            element: <Customers />,
-          },
-          {
-            path: "business/rewards",
-            element: <Rewards />,
-          },
-          {
-            path: "business/rules",
-            element: <Rules />,
-          },
-          {
-            path: "business/messages",
-            element: <Messages />,
-          },
-          {
-            path: "business/billing",
-            element: <Billing />,
+            path: "business",
+            element: <BusinessDashboard />,
+            children: [
+              { path: "overview", element: <BusinessOverview /> },
+              { path: "businesses", element: <BusinessList /> },
+              { path: "purchases", element: <Purchases /> },
+              { path: "customers", element: <Customers /> },
+              { path: "rewards", element: <Rewards /> },
+              { path: "rules", element: <Rules /> },
+              { path: "messages", element: <Messages /> },
+              { path: "billing", element: <Billing /> },
+            ],
           },
           {
             path: "cashier",

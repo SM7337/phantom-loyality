@@ -2,6 +2,7 @@
 // Follow the pattern in BusinessList.jsx (useState + useEffect + fetch).
 import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router";
+import { useAuth } from "../../context/useAuth";
 
 /* ---------- shared pieces (also used by Overview, Dashboard and BusinessList) ---------- */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -10,25 +11,72 @@ export const rs = (n) => "Rs. " + n.toLocaleString("en-US");
 // The three plans. Keep limits/features here so every page reads the same source.
 // eslint-disable-next-line react-refresh/only-export-components
 export const PLANS = {
-  free: { label: "Free", price: "$0", customers: "50", messaging: false, analytics: false, support: false },
-  premium: { label: "Premium", price: "$9.99/mo", customers: "1,000", messaging: true, analytics: true, support: false },
-  enterprise: { label: "Enterprise", price: "Custom", customers: "Unlimited", messaging: true, analytics: true, support: true },
+  free: {
+    label: "Free",
+    price: "$0",
+    customers: "50",
+    messaging: false,
+    analytics: false,
+    support: false,
+  },
+  premium: {
+    label: "Premium",
+    price: "$9.99/mo",
+    customers: "1,000",
+    messaging: true,
+    analytics: true,
+    support: false,
+  },
+  enterprise: {
+    label: "Enterprise",
+    price: "Custom",
+    customers: "Unlimited",
+    messaging: true,
+    analytics: true,
+    support: true,
+  },
 };
 
 export const Top = ({ kicker, title, children }) => (
-  <div className="top"><div><small>{kicker}</small><h1>{title}</h1></div><div>{children}</div></div>
+  <div className="top">
+    <div>
+      <small>{kicker}</small>
+      <h1>{title}</h1>
+    </div>
+    <div>{children}</div>
+  </div>
 );
 
-export const Badge = ({ tone = "", children }) => <span className={`bd ${tone}`}>{children}</span>;
+export const Badge = ({ tone = "", children }) => (
+  <span className={`bd ${tone}`}>{children}</span>
+);
 
 export const Table = ({ head, rows, empty = "No records yet" }) => (
   <div className="tw">
     <table>
-      <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+      <thead>
+        <tr>
+          {head.map((h, i) => (
+            <th key={i}>{h}</th>
+          ))}
+        </tr>
+      </thead>
       <tbody>
-        {rows.length
-          ? rows.map(([id, ...cells]) => <tr key={id}>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)
-          : <tr><td colSpan={head.length} className="mut">{empty}</td></tr>}
+        {rows.length ? (
+          rows.map(([id, ...cells]) => (
+            <tr key={id}>
+              {cells.map((c, i) => (
+                <td key={i}>{c}</td>
+              ))}
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan={head.length} className="mut">
+              {empty}
+            </td>
+          </tr>
+        )}
       </tbody>
     </table>
   </div>
@@ -40,8 +88,22 @@ export const ScopeToggle = () => {
   const { scope, setScope } = useOutletContext();
   return (
     <div className="seg" role="group" aria-label="Overview scope">
-      <button type="button" className={scope === "current" ? "on" : ""} aria-pressed={scope === "current"} onClick={() => setScope("current")}>This business</button>
-      <button type="button" className={scope === "all" ? "on" : ""} aria-pressed={scope === "all"} onClick={() => setScope("all")}>All businesses</button>
+      <button
+        type="button"
+        className={scope === "current" ? "on" : ""}
+        aria-pressed={scope === "current"}
+        onClick={() => setScope("current")}
+      >
+        This business
+      </button>
+      <button
+        type="button"
+        className={scope === "all" ? "on" : ""}
+        aria-pressed={scope === "all"}
+        onClick={() => setScope("all")}
+      >
+        All businesses
+      </button>
     </div>
   );
 };
@@ -55,9 +117,27 @@ const usePlan = () => {
 /* ---------- Purchases (history only) ---------- */
 // TODO: GET the purchases of the selected business
 const SAMPLE_PURCHASES = [
-  { id: 1, when: "11 Dec 10:24", customer: "Nimali Perera", amount: 5000, points: 50 },
-  { id: 2, when: "10 Dec 17:05", customer: "Kasun Silva", amount: 3250, points: 32 },
-  { id: 3, when: "09 Dec 12:41", customer: "Ayesha Fernando", amount: 8100, points: 81 },
+  {
+    id: 1,
+    when: "11 Dec 10:24",
+    customer: "Nimali Perera",
+    amount: 5000,
+    points: 50,
+  },
+  {
+    id: 2,
+    when: "10 Dec 17:05",
+    customer: "Kasun Silva",
+    amount: 3250,
+    points: 32,
+  },
+  {
+    id: 3,
+    when: "09 Dec 12:41",
+    customer: "Ayesha Fernando",
+    amount: 8100,
+    points: 81,
+  },
 ];
 
 export function Purchases() {
@@ -65,8 +145,16 @@ export function Purchases() {
     <>
       <Top kicker="Business" title="Purchase history" />
       <div className="cd">
-        <Table head={["When", "Customer", "Amount", "Points"]}
-          rows={SAMPLE_PURCHASES.map((p) => [p.id, p.when, p.customer, rs(p.amount), "+" + p.points])} />
+        <Table
+          head={["When", "Customer", "Amount", "Points"]}
+          rows={SAMPLE_PURCHASES.map((p) => [
+            p.id,
+            p.when,
+            p.customer,
+            rs(p.amount),
+            "+" + p.points,
+          ])}
+        />
       </div>
     </>
   );
@@ -83,7 +171,9 @@ const SAMPLE_CUSTOMERS = [
 export function Customers() {
   const plan = usePlan();
   const [search, setSearch] = useState("");
-  const shown = SAMPLE_CUSTOMERS.filter((c) => (c.name + c.phone).toLowerCase().includes(search.toLowerCase()));
+  const shown = SAMPLE_CUSTOMERS.filter((c) =>
+    (c.name + c.phone).toLowerCase().includes(search.toLowerCase()),
+  );
 
   const optOut = (id) => {
     // TODO: await fetch(`/api/customers/${id}/opt-out`, { method: "POST", credentials: "include" })
@@ -92,12 +182,36 @@ export function Customers() {
 
   return (
     <>
-      <Top kicker="Loyalty accounts" title="Customers"><Badge>{SAMPLE_CUSTOMERS.length} / {PLANS[plan].customers}</Badge></Top>
+      <Top kicker="Loyalty accounts" title="Customers">
+        <Badge>
+          {SAMPLE_CUSTOMERS.length} / {PLANS[plan].customers}
+        </Badge>
+      </Top>
       <div className="cd">
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or phone" aria-label="Search customers" />
-        <Table head={["Customer", "Phone", "Points", ""]} empty="No customers found"
-          rows={shown.map((c) => [c.id, c.name, c.phone, <b>{c.points}</b>,
-            <button type="button" className="btn s o" onClick={() => optOut(c.id)}>Opt out</button>])} />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search name or phone"
+          aria-label="Search customers"
+        />
+        <Table
+          head={["Customer", "Phone", "Points", ""]}
+          empty="No customers found"
+          rows={shown.map((c) => [
+            c.id,
+            c.name,
+            c.phone,
+            <b>{c.points}</b>,
+            <button
+              type="button"
+              className="btn s o"
+              onClick={() => optOut(c.id)}
+            >
+              Opt out
+            </button>,
+          ])}
+        />
       </div>
     </>
   );
@@ -120,8 +234,17 @@ export function Rewards() {
     e.preventDefault();
     // TODO: POST (new) or PUT (when form.id is set) to your API, then use the saved reward it returns.
     // The two lines below only update the screen.
-    const reward = { ...form, points: Number(form.points), id: form.id ?? Date.now(), status: form.status ?? "active" };
-    setRewards(form.id ? rewards.map((r) => (r.id === form.id ? reward : r)) : [...rewards, reward]);
+    const reward = {
+      ...form,
+      points: Number(form.points),
+      id: form.id ?? Date.now(),
+      status: form.status ?? "active",
+    };
+    setRewards(
+      form.id
+        ? rewards.map((r) => (r.id === form.id ? reward : r))
+        : [...rewards, reward],
+    );
     setForm(BLANK);
   };
 
@@ -130,19 +253,56 @@ export function Rewards() {
       <Top kicker="Catalogue" title="Rewards" />
       <div className="g g2">
         <div className="cd">
-          <Table head={["Reward", "Points", "Status", ""]}
-            rows={rewards.map((r) => [r.id, r.name, r.points, <Badge tone={r.status === "active" ? "" : "r"}>{r.status}</Badge>,
-              <button type="button" className="btn s o" onClick={() => setForm(r)}>Edit</button>])} />
+          <Table
+            head={["Reward", "Points", "Status", ""]}
+            rows={rewards.map((r) => [
+              r.id,
+              r.name,
+              r.points,
+              <Badge tone={r.status === "active" ? "" : "r"}>{r.status}</Badge>,
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => setForm(r)}
+              >
+                Edit
+              </button>,
+            ])}
+          />
         </div>
         <form className="cd" onSubmit={save}>
           <h3>{form.id ? "Edit reward" : "New reward"}</h3>
           <label htmlFor="rn">Name</label>
-          <input id="rn" required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input
+            id="rn"
+            required
+            minLength={2}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
           <label htmlFor="rp">Points required</label>
-          <input id="rp" required type="number" min="1" step="1" value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} />
+          <input
+            id="rp"
+            required
+            type="number"
+            min="1"
+            step="1"
+            value={form.points}
+            onChange={(e) => setForm({ ...form, points: e.target.value })}
+          />
           <div className="row">
-            <button className="btn">{form.id ? "Save changes" : "Create reward"}</button>
-            {form.id && <button type="button" className="btn o" onClick={() => setForm(BLANK)}>Cancel</button>}
+            <button className="btn">
+              {form.id ? "Save changes" : "Create reward"}
+            </button>
+            {form.id && (
+              <button
+                type="button"
+                className="btn o"
+                onClick={() => setForm(BLANK)}
+              >
+                Cancel
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -152,15 +312,15 @@ export function Rewards() {
 
 /* ---------- Point rules ---------- */
 export function Rules() {
-  // TODO: load the saved rule of the selected business
-  const [unit, setUnit] = useState("100");
-  const [points, setPoints] = useState("1");
-  const valid = Number(unit) > 0 && Number(points) > 0;
+  const { updatePph } = useAuth();
+  const { current } = useOutletContext();
+
+  const [pph, setPph] = useState(current.pph);
+  const valid = Number(pph) > 0;
 
   const save = (e) => {
     e.preventDefault();
-    // TODO: PUT { unit: Number(unit), points: Number(points) } to your API
-    console.log("save rule", unit, points);
+    updatePph(current._id, pph);
   };
 
   return (
@@ -169,12 +329,26 @@ export function Rules() {
       <form className="cd" style={{ maxWidth: 580 }} onSubmit={save}>
         <h3>Earn rule</h3>
         <div className="row">
-          <div><label htmlFor="ru">Purchase unit (Rs.)</label><input id="ru" type="number" min="1" step="1" required value={unit} onChange={(e) => setUnit(e.target.value)} /></div>
-          <div><label htmlFor="rpt">Points per unit</label><input id="rpt" type="number" min="1" step="1" required value={points} onChange={(e) => setPoints(e.target.value)} /></div>
+          <div>
+            <label htmlFor="pph">Points per 100 LKR</label>
+            <input
+              id="pph"
+              type="number"
+              min="1"
+              step="1"
+              required
+              value={pph}
+              onChange={(e) => setPph(e.target.value)}
+            />
+          </div>
         </div>
-        <div className="calc"><span>A Rs. 5,000 purchase earns</span><b>{valid ? Math.floor(5000 / unit) * points + " PTS" : "Invalid"}</b></div>
-        <button className="btn">Save rule</button>
-        <p className="mut" style={{ marginTop: 14 }}>Formula: floor(amount ÷ unit) × points. Zero, negative or invalid rules are rejected.</p>
+        <div className="calc">
+          <span>A 7000 LKR purchase earns</span>
+          <b>{valid ? (7000 / 100) * pph + " PTS" : "Invalid"}</b>
+        </div>
+        <button className="btn" onClick={save}>
+          Save rule
+        </button>
       </form>
     </>
   );
@@ -183,9 +357,30 @@ export function Rules() {
 /* ---------- Messages ---------- */
 // TODO: GET the message log of the selected business
 const SAMPLE_MESSAGES = [
-  { id: 1, when: "11 Dec 10:24", customer: "Nimali Perera", event: "purchase", providerId: "SMa1b2c3e", status: "delivered" },
-  { id: 2, when: "10 Dec 17:05", customer: "Kasun Silva", event: "welcome", providerId: "SMa1b694e", status: "delivered" },
-  { id: 3, when: "09 Dec 12:41", customer: "Ayesha Fernando", event: "purchase", providerId: "", status: "failed" },
+  {
+    id: 1,
+    when: "11 Dec 10:24",
+    customer: "Nimali Perera",
+    event: "purchase",
+    providerId: "SMa1b2c3e",
+    status: "delivered",
+  },
+  {
+    id: 2,
+    when: "10 Dec 17:05",
+    customer: "Kasun Silva",
+    event: "welcome",
+    providerId: "SMa1b694e",
+    status: "delivered",
+  },
+  {
+    id: 3,
+    when: "09 Dec 12:41",
+    customer: "Ayesha Fernando",
+    event: "purchase",
+    providerId: "",
+    status: "failed",
+  },
 ];
 
 export function Messages() {
@@ -199,20 +394,70 @@ export function Messages() {
 
   return (
     <>
-      <Top kicker="WhatsApp notifications" title="Messages"><Badge tone={free ? "y" : ""}>{free ? "Locked" : "Active"}</Badge></Top>
+      <Top kicker="WhatsApp notifications" title="Messages">
+        <Badge tone={free ? "y" : ""}>{free ? "Locked" : "Active"}</Badge>
+      </Top>
       {free && (
-        <div className="cd" style={{ marginBottom: 16, borderColor: "var(--lime)" }}>
+        <div
+          className="cd"
+          style={{ marginBottom: 16, borderColor: "var(--lime)" }}
+        >
           <h3>Messaging needs Premium or Enterprise</h3>
-          <p className="mut" style={{ marginBottom: 14 }}>Messages are skipped on the Free plan. Purchases and redemptions still work.</p>
-          <button type="button" className="btn" onClick={() => navigate("/business/billing")}>View plans</button>
+          <p className="mut" style={{ marginBottom: 14 }}>
+            Messages are skipped on the Free plan. Purchases and redemptions
+            still work.
+          </p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => navigate("/business/billing")}
+          >
+            View plans
+          </button>
         </div>
       )}
       <div className="cd">
-        <Table head={["When", "Customer", "Event", "Provider message ID", "Status", ""]}
-          rows={SAMPLE_MESSAGES.map((m) => [m.id, m.when, m.customer, m.event, m.providerId || "–",
-            <Badge tone={m.status === "failed" ? "r" : m.status === "delivered" ? "" : "y"}>{m.status}</Badge>,
-            m.status === "failed" && <button type="button" className="btn s o" onClick={() => retry(m.id)}>Retry</button>])} />
-        <p className="mut" style={{ marginTop: 12, fontSize: 13 }}>A provider acceptance response is not proof of delivery, so status is tracked separately.</p>
+        <Table
+          head={[
+            "When",
+            "Customer",
+            "Event",
+            "Provider message ID",
+            "Status",
+            "",
+          ]}
+          rows={SAMPLE_MESSAGES.map((m) => [
+            m.id,
+            m.when,
+            m.customer,
+            m.event,
+            m.providerId || "–",
+            <Badge
+              tone={
+                m.status === "failed"
+                  ? "r"
+                  : m.status === "delivered"
+                    ? ""
+                    : "y"
+              }
+            >
+              {m.status}
+            </Badge>,
+            m.status === "failed" && (
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => retry(m.id)}
+              >
+                Retry
+              </button>
+            ),
+          ])}
+        />
+        <p className="mut" style={{ marginTop: 12, fontSize: 13 }}>
+          A provider acceptance response is not proof of delivery, so status is
+          tracked separately.
+        </p>
       </div>
     </>
   );
@@ -233,33 +478,60 @@ export function Billing() {
   };
 
   const buttonLabel = (key) => {
-    if (key === plan) return plan === "free" ? "Current plan" : "Cancel subscription";
+    if (key === plan)
+      return plan === "free" ? "Current plan" : "Cancel subscription";
     if (key === "enterprise") return "Contact sales";
     return key === "free" ? "Downgrade" : "Upgrade with Polar checkout";
   };
 
   return (
     <>
-      <Top kicker="Polar sandbox" title="Billing"><Badge tone={plan === "free" ? "y" : ""}>{PLANS[plan].label}</Badge></Top>
+      <Top kicker="Polar sandbox" title="Billing">
+        <Badge tone={plan === "free" ? "y" : ""}>{PLANS[plan].label}</Badge>
+      </Top>
       <div className="g g3">
         {Object.entries(PLANS).map(([key, p]) => (
           <div className={`cd ${key === plan ? "cur" : ""}`} key={key}>
-            <h3>{p.label} · {p.price}</h3>
-            <p className="mut">{key === plan ? (plan === "free" ? "Your current plan" : `Status: ${SAMPLE_SUBSCRIPTION.status} · period ends ${SAMPLE_SUBSCRIPTION.periodEnd}`) : " "}</p>
+            <h3>
+              {p.label} · {p.price}
+            </h3>
+            <p className="mut">
+              {key === plan
+                ? plan === "free"
+                  ? "Your current plan"
+                  : `Status: ${SAMPLE_SUBSCRIPTION.status} · period ends ${SAMPLE_SUBSCRIPTION.periodEnd}`
+                : " "}
+            </p>
             <ul className="fl">
               <li>{p.customers} customers</li>
-              <li className={p.messaging ? "" : "no"}>WhatsApp / SMS messaging</li>
+              <li className={p.messaging ? "" : "no"}>
+                WhatsApp / SMS messaging
+              </li>
               <li className={p.analytics ? "" : "no"}>Advanced analytics</li>
               <li className={p.support ? "" : "no"}>Priority support</li>
             </ul>
-            <button type="button" className={`btn ${key === plan ? "o" : ""}`} disabled={key === "free" && plan === "free"} onClick={() => choosePlan(key)}>{buttonLabel(key)}</button>
+            <button
+              type="button"
+              className={`btn ${key === plan ? "o" : ""}`}
+              disabled={key === "free" && plan === "free"}
+              onClick={() => choosePlan(key)}
+            >
+              {buttonLabel(key)}
+            </button>
           </div>
         ))}
       </div>
       <div className="cd">
         <h3>Payment history</h3>
-        <Table head={["Order", "Amount", "Status"]}
-          rows={SAMPLE_PAYMENTS.map((p) => [p.id, p.id, "$" + p.amount, <Badge>{p.status}</Badge>])} />
+        <Table
+          head={["Order", "Amount", "Status"]}
+          rows={SAMPLE_PAYMENTS.map((p) => [
+            p.id,
+            p.id,
+            "$" + p.amount,
+            <Badge>{p.status}</Badge>,
+          ])}
+        />
       </div>
     </>
   );
