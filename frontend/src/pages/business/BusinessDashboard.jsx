@@ -20,25 +20,22 @@ import {
   Store,
   Users,
   X,
+  UserCheck,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+
+import { WORKSPACES } from "../Workspaces";
 
 const NAV = [
   ["overview", "Overview", LayoutDashboard],
   ["businesses", "Businesses", Store],
+  ["cashiers", "Cashiers", UserCheck],
   ["purchases", "Purchases", ShoppingCart],
   ["customers", "Customers", Users],
   ["rewards", "Rewards", Gift],
   ["rules", "Point rules", SlidersHorizontal],
   ["messages", "Messages", MessageSquare],
   ["billing", "Billing", CreditCard],
-];
-
-// workspace switcher (index 0 = this workspace)
-const WORKSPACES = [
-  ["Business", "/dashboard/business/overview"],
-  ["Cashier", "/cashier"],
-  ["User", "/user"],
 ];
 
 export default function BusinessDashboard() {

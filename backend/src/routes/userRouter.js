@@ -13,4 +13,6 @@ router.post("/business/create", userController.createBusiness);
 router.patch("/business/rename", userController.renameBusiness);
 router.patch("/business/pph", userController.updatePointRule);
 
+router.post("/cashier/create", userController.createCashier);
+
 module.exports = router;

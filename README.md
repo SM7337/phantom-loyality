@@ -31,3 +31,5 @@
 - I'm gonna fix the React issue in BusinessDashboard.jsx and call it day.
 - Okay I will fix the rewards page next.
 - After that work on the cashier dashboard, should be simple and will fix most of the things needed for Business and Cashier. Then I can simply work on user.
+- Maybe add a contact us page
+- Okay I made a simple User Interface for Cashier so it's fine. I need to start working on the backend functionality of cashier.

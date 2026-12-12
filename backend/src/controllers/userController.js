@@ -1,5 +1,23 @@
 const Business = require("../models/Business");
 
+const getUserData = async (req, res) => {
+  try {
+    const data = {};
+
+    data.businesses = await Business.find({
+      owner: req.user._id,
+    });
+
+    console.log(data);
+
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 const createBusiness = async (req, res, next) => {
   try {
     // Owner, Name, Description
@@ -102,27 +120,14 @@ const updatePointRule = async (req, res, next) => {
   }
 };
 
-const getUserData = async (req, res) => {
-  try {
-    const data = {};
-
-    data.businesses = await Business.find({
-      owner: req.user._id,
-    });
-
-    console.log(data);
-
-    res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const createCashier = async (req, res, next) => {
+  // Working on it
 };
 
 module.exports = {
+  getUserData,
   createBusiness,
   renameBusiness,
-  getUserData,
   updatePointRule,
+  createCashier,
 };

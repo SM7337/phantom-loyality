@@ -10,9 +10,10 @@ import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessList from "./pages/business/BusinessList";
 import BusinessOverview from "./pages/business/BusinessOverview";
 
-import CashierDashboard, {
-  CashierOverview,
-} from "./pages/cashier/CashierDashboard";
+import CashierDashboard from "./pages/cashier/CashierDashboard";
+import CashierEmployers from "./pages/cashier/CashierEmployers";
+import CashierPurchases from "./pages/cashier/CashierPurchases";
+import CashierRedeemes from "./pages/cashier/CashierRedeems";
 
 import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
 
@@ -24,6 +25,7 @@ import {
   Messages,
   Billing,
 } from "./pages/business/BusinessPages";
+import BusinessCashiers from "./pages/business/BusinessCashiers";
 
 const router = createBrowserRouter([
   {
@@ -49,8 +51,13 @@ const router = createBrowserRouter([
             path: "business",
             element: <BusinessDashboard />,
             children: [
+              {
+                index: true,
+                element: <Navigate to="overview" replace />,
+              },
               { path: "overview", element: <BusinessOverview /> },
               { path: "businesses", element: <BusinessList /> },
+              { path: "cashiers", element: <BusinessCashiers /> },
               { path: "purchases", element: <Purchases /> },
               { path: "customers", element: <Customers /> },
               { path: "rewards", element: <Rewards /> },
@@ -62,7 +69,12 @@ const router = createBrowserRouter([
           {
             path: "cashier",
             element: <CashierDashboard />,
-            children: [{ index: true, element: <CashierOverview /> }],
+            children: [
+              { index: true, element: <Navigate to="employers" replace /> },
+              { path: "employers", element: <CashierEmployers /> },
+              { path: "purchases", element: <CashierPurchases /> },
+              { path: "redeems", element: <CashierRedeemes /> },
+            ],
           },
           {
             path: "user",
