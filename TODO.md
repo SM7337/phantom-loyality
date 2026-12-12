@@ -10,7 +10,7 @@
 
 - Make it eye candy asf - Done
 - Return data of the user - Done
-- Make the dashboard funcitonality - Doing
+- Make the dashboard funcitonality - Done
 - Fix rules page - Done
 - Fix the rewards page - Todo
 - Add notifications to dashboard - Todo

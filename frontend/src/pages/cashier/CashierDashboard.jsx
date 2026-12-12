@@ -157,7 +157,7 @@ export default function CashierDashboard() {
           <LogOut />
           Sign out
         </button>
-        <Link to="/cashier/employers" className="me biz">
+        <Link to="/dashboard/cashier/employers" className="me biz">
           <small>Current employer</small>
           <b>{current?.name ?? "No employer yet"}</b>
         </Link>

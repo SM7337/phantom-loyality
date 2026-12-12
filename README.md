@@ -41,3 +41,5 @@
 - Now cashiers can add new purchases, select their employer for new purchases and also the employer can see the business transaction history.
 - We should start creating the user page now.
 - The user will see businesses they are registered as loyalty customers, select them and then view purchase history, reward list and also each business will showcase their points amount and spending, also the user can see their redeem history with reference numbers. The overview page will show case cards of full spending graphs of daily spending, points cards just like in business overview.
+- Okay User dashboard somewhat functional. One more thing left is adding customers to the business customers tab.
+- So the one more thing is also over.

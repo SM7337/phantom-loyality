@@ -2,6 +2,7 @@ const Business = require("../models/Business");
 const Cashier = require("../models/Cashier");
 const User = require("../models/User");
 const Purchase = require("../models/Purchase");
+const Membership = require("../models/Membership");
 
 const getUserData = async (req, res) => {
   try {
@@ -41,6 +42,25 @@ const getUserData = async (req, res) => {
     })
       .populate("customer", "name username")
       .populate("employer", "businessName")
+      .sort({ createdAt: -1 });
+
+    data.userPurchases = await Purchase.find({
+      customer: req.user._id,
+    })
+      .populate("customer", "name username ")
+      .populate("cashier", "name username")
+      .populate("employer", "businessName")
+      .sort({ createdAt: -1 });
+
+    const dataBusinessIds = await Business.find({
+      owner: req.user._id,
+    }).distinct("_id");
+
+    data.membershipBusinesses = await Membership.find({
+      $or: [{ customer: req.user._id }, { business: { $in: dataBusinessIds } }],
+    })
+      .populate("business", "businessName pph owner")
+      .populate("customer", "name username phone")
       .sort({ createdAt: -1 });
 
     console.log(data);
@@ -226,6 +246,21 @@ const newPurchase = async (req, res, next) => {
       });
     }
 
+    const membership = await Membership.findOne({
+      customer: customer._id,
+      business: employer._id,
+    });
+
+    if (!membership) {
+      // Register automatically
+      const result = await registerCustomer(customer._id, employer._id);
+      if (result.success === false) {
+        return res.status(500).json({
+          message: result.info,
+        });
+      }
+    }
+
     const purchase = await Purchase.create({
       cashier: req.user._id,
       customer: customer._id,
@@ -241,6 +276,39 @@ const newPurchase = async (req, res, next) => {
     next(err);
     return res.status(409).json({ error: "Failed to record purchase" });
   }
+};
+
+const registerCustomer = async (cid, bid) => {
+  const customer = await User.findById(cid);
+  const business = await Business.findById(bid);
+
+  if (!customer || !business) {
+    return { success: false, info: "customer or business not found." };
+  }
+
+  // Check existing membership
+  const existingMembership = await Membership.findOne({
+    customer: customer._id,
+    business: business._id,
+  });
+
+  if (existingMembership) {
+    return {
+      success: false,
+      message: "Customer is already a member.",
+    };
+  }
+
+  // Create membership
+  const membership = await Membership.create({
+    customer: customer._id,
+    business: business._id,
+  });
+
+  return {
+    success: true,
+    message: "Customer registered successfully.",
+  };
 };
 
 module.exports = {

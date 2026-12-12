@@ -152,19 +152,23 @@ export function Purchases() {
 }
 
 /* ---------- Customers ---------- */
-// TODO: GET the customers of the selected business
-const SAMPLE_CUSTOMERS = [
-  { id: 1, name: "Nimali Perera", phone: "+94 77 000 1001", points: 240 },
-  { id: 2, name: "Kasun Silva", phone: "+94 77 000 1002", points: 180 },
-  { id: 3, name: "Ayesha Fernando", phone: "+94 77 000 1003", points: 95 },
-];
-
 export function Customers() {
+  const { userData, current } = useOutletContext();
+
   const plan = usePlan();
   const [search, setSearch] = useState("");
-  const shown = SAMPLE_CUSTOMERS.filter((c) =>
-    (c.name + c.phone).toLowerCase().includes(search.toLowerCase()),
-  );
+
+  const memberships = userData?.membershipBusinesses || [];
+
+  const shown = memberships
+    .filter((c) => String(c.business?._id) === String(current?._id))
+    .filter((c) =>
+      (c.customer.name + c.customer.phone)
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    );
+
+  console.log(userData);
 
   const optOut = (id) => {
     // TODO: await fetch(`/api/customers/${id}/opt-out`, { method: "POST", credentials: "include" })
@@ -175,7 +179,7 @@ export function Customers() {
     <>
       <Top kicker="Loyalty accounts" title="Customers">
         <Badge>
-          {SAMPLE_CUSTOMERS.length} / {PLANS[plan].customers}
+          {memberships.length} / {PLANS[plan].customers}
         </Badge>
       </Top>
       <div className="cd">
@@ -190,14 +194,14 @@ export function Customers() {
           head={["Customer", "Phone", "Points", ""]}
           empty="No customers found"
           rows={shown.map((c) => [
-            c.id,
-            c.name,
-            c.phone,
-            <b>{c.points}</b>,
+            c._id,
+            c.customer.name,
+            c.customer.phone,
+            <b>Points here</b>,
             <button
               type="button"
               className="btn s o"
-              onClick={() => optOut(c.id)}
+              onClick={() => optOut(c._id)}
             >
               Opt out
             </button>,

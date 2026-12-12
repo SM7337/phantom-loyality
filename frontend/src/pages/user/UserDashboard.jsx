@@ -23,76 +23,42 @@ import { WORKSPACES } from "../Workspaces";
 
 const NAV = [
   ["overview", "Overview", LayoutDashboard],
-  ["businesses", "Businesses", Store],
+  ["businesses", "Memberships", Store],
   ["purchases", "Purchases", ShoppingCart],
   ["rewards", "Rewards", Gift],
   ["redeems", "Redeems", RotateCcw],
 ];
 
-// TODO: GET the businesses this user is registered at as a loyalty customer (with their points and total spending there)
-const SAMPLE_MEMBERSHIPS = [
-  {
-    _id: "b1",
-    businessName: "Lanka Coffee House",
-    points: 240,
-    spent: 24000,
-    joined: "Oct 2026",
-  },
-  {
-    _id: "b2",
-    businessName: "Negombo Bakery",
-    points: 95,
-    spent: 9500,
-    joined: "Nov 2026",
-  },
-  {
-    _id: "b3",
-    businessName: "Ceylon Spice Mart",
-    points: 410,
-    spent: 41000,
-    joined: "Sep 2026",
-  },
-];
-
 export default function UserDashboard() {
-  const { userData, isLoading } = useOutletContext;
+  const { userData, isLoading } = useOutletContext();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false); // mobile sidebar
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
   const { pathname } = useLocation();
 
-  const [memberships, setMemberships] = useState(SAMPLE_MEMBERSHIPS); // TODO: replace with the API result
-  const [selectedId, setSelectedId] = useState(() =>
-    localStorage.getItem("userBusinessId"),
-  );
-  const [scope, setScopeState] = useState(
-    () => localStorage.getItem("userOverviewScope") ?? "current",
-  ); // "current" | "all"
+  const memberships = userData?.membershipBusinesses ?? [];
+
+  const [selectedBusinessId, setSelectedBusinessId] = useState(null);
+
   const current =
-    memberships.find((b) => b._id === selectedId) ?? memberships[0];
-  const scopeIds =
-    scope === "all"
-      ? memberships.map((b) => b._id)
-      : current
-        ? [current._id]
-        : [];
+    memberships.find(
+      (membership) =>
+        String(membership.business?._id) === String(selectedBusinessId),
+    ) ??
+    memberships[0] ??
+    null;
+
+  const [scope, setScopeState] = useState("all"); // "current" | "all"
 
   const select = (id) => {
-    setSelectedId(id);
-    localStorage.setItem("userBusinessId", id);
+    console.log(id);
+    setSelectedBusinessId(id);
   };
 
   const setScope = (value) => {
     setScopeState(value);
     localStorage.setItem("userOverviewScope", value);
   };
-
-  // Screen-only update after a reward is claimed.
-  // TODO: remove this once you refetch the memberships from your API after a claim
-  const adjustPoints = (id, delta) =>
-    setMemberships((list) =>
-      list.map((b) => (b._id === id ? { ...b, points: b.points + delta } : b)),
-    );
 
   // close the mobile sidebar after changing page, or with Escape
   useEffect(() => {
@@ -196,12 +162,12 @@ export default function UserDashboard() {
           <LogOut />
           Sign out
         </button>
-        <Link to="/user/businesses" className="me biz">
+        <Link to="/dashboard/user/businesses" className="me biz">
           <small>Current business</small>
-          <b>{current?.businessName ?? "No business yet"}</b>
+          <b>{current?.business.businessName ?? "No business yet"}</b>
           {current && (
             <span className="bd">
-              {current.points.toLocaleString("en-US")} points
+              {/* {current.points.toLocaleString("en-US")} points */}
             </span>
           )}
         </Link>
@@ -213,13 +179,12 @@ export default function UserDashboard() {
       <main className="mn" key={pathname}>
         <Outlet
           context={{
+            userData,
             memberships,
             current,
             select,
-            adjustPoints,
             scope,
             setScope,
-            scopeIds,
           }}
         />
       </main>
