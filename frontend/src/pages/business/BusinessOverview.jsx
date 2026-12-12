@@ -1,4 +1,4 @@
-import { useOutletContext } from "react-router";
+import { useOutletContext, useNavigate } from "react-router";
 import { ScopeToggle, Top, rs } from "./BusinessPages";
 
 // TODO: replace with totals from your API
@@ -38,10 +38,14 @@ function Stat({ label, value, note }) {
 }
 
 export default function BusinessOverview() {
-  const { scope, current } = useOutletContext(); // scopeIds is also available for your future API calls
+  const { scope, current, userData } = useOutletContext(); // scopeIds is also available for your future API calls
   const s = SAMPLE_STATS;
   const max = Math.max(1, ...SAMPLE_WEEK.map(([, v]) => v));
-  const used = s.issued ? (s.redeemed / s.issued) * 100 : 0;
+  const navigate = useNavigate();
+
+  if (userData.businesses.length === 0) {
+    navigate("/dashboard/business/businesses", { replace: true });
+  }
 
   return (
     <>

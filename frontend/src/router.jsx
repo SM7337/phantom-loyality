@@ -15,7 +15,12 @@ import CashierEmployers from "./pages/cashier/CashierEmployers";
 import CashierPurchases from "./pages/cashier/CashierPurchases";
 import CashierRedeemes from "./pages/cashier/CashierRedeems";
 
-import UserDashboard, { UserOverview } from "./pages/user/UserDashboard";
+import UserDashboard from "./pages/user/UserDashboard";
+import UserOverview from "./pages/user/UserOverview";
+import UserBusinesses from "./pages/user/UserBusinesses";
+import UserPurchases from "./pages/user/UserPurchases";
+import UserRedeems from "./pages/user/UserRedeems";
+import UserRewards from "./pages/user/UserRewards";
 
 import {
   Purchases,
@@ -79,7 +84,17 @@ const router = createBrowserRouter([
           {
             path: "user",
             element: <UserDashboard />,
-            children: [{ index: true, element: <UserOverview /> }],
+            children: [
+              {
+                index: true,
+                element: <Navigate to="overview" replace />,
+              },
+              { path: "overview", element: <UserOverview /> },
+              { path: "businesses", element: <UserBusinesses /> },
+              { path: "purchases", element: <UserPurchases /> },
+              { path: "redeems", element: <UserRedeems /> },
+              { path: "rewards", element: <UserRewards /> },
+            ],
           },
         ],
       },

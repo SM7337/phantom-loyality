@@ -32,4 +32,12 @@
 - Okay I will fix the rewards page next.
 - After that work on the cashier dashboard, should be simple and will fix most of the things needed for Business and Cashier. Then I can simply work on user.
 - Maybe add a contact us page
+
+### 12/12/2026
+
 - Okay I made a simple User Interface for Cashier so it's fine. I need to start working on the backend functionality of cashier.
+- Alright businesses can now add cashiers or fire their cashiers.
+- Next cashiers should see their employers, add new purchases.
+- Now cashiers can add new purchases, select their employer for new purchases and also the employer can see the business transaction history.
+- We should start creating the user page now.
+- The user will see businesses they are registered as loyalty customers, select them and then view purchase history, reward list and also each business will showcase their points amount and spending, also the user can see their redeem history with reference numbers. The overview page will show case cards of full spending graphs of daily spending, points cards just like in business overview.

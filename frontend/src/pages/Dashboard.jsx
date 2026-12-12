@@ -7,6 +7,7 @@ export default function Dashboard() {
 
   const [userData, setUserData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const refreshUserData = useCallback(async () => {
     setIsLoading(true);
@@ -29,9 +30,14 @@ export default function Dashboard() {
 
         if (!cancelled) {
           setUserData(data);
+          setError(false);
         }
       } catch (error) {
-        console.error(error);
+        console.error("Failed to load user data:", error);
+
+        if (!cancelled) {
+          setError(true);
+        }
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -45,6 +51,14 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [getUserData]);
+
+  if (error) {
+    return (
+      <div className="dashboard">
+        <p>Unable to load your data. Please try again later.</p>
+      </div>
+    );
+  }
 
   if (isLoading && !userData) {
     return <p>Loading...</p>;

@@ -14,4 +14,6 @@
 - Fix rules page - Done
 - Fix the rewards page - Todo
 - Add notifications to dashboard - Todo
-- Setup Cashier and the DB stuff for that - Doing
+- Setup Cashier and the DB stuff for that - Done
+- Finish cashier dashboard purchase stuff - Done
+- Add a loading thing - Todo

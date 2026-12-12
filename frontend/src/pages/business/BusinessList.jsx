@@ -63,7 +63,7 @@ export default function BusinessList() {
           </p>
         )} */}
         {isLoading && <p className="mut">Loading businesses...</p>}
-        {userData.businesses.length === 0 && (
+        {!userData?.businesses?.length && (
           <p className="mut">No businesses yet. Add your first one above.</p>
         )}
 

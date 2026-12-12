@@ -115,44 +115,35 @@ const usePlan = () => {
 };
 
 /* ---------- Purchases (history only) ---------- */
-// TODO: GET the purchases of the selected business
-const SAMPLE_PURCHASES = [
-  {
-    id: 1,
-    when: "11 Dec 10:24",
-    customer: "Nimali Perera",
-    amount: 5000,
-    points: 50,
-  },
-  {
-    id: 2,
-    when: "10 Dec 17:05",
-    customer: "Kasun Silva",
-    amount: 3250,
-    points: 32,
-  },
-  {
-    id: 3,
-    when: "09 Dec 12:41",
-    customer: "Ayesha Fernando",
-    amount: 8100,
-    points: 81,
-  },
-];
 
 export function Purchases() {
+  const { userData, current } = useOutletContext();
+
+  const purchases =
+    userData?.businessPurchases.filter(
+      (purchase) => purchase.employer._id === current._id,
+    ) || [];
+
   return (
     <>
       <Top kicker="Business" title="Purchase history" />
       <div className="cd">
         <Table
           head={["When", "Customer", "Amount", "Points"]}
-          rows={SAMPLE_PURCHASES.map((p) => [
-            p.id,
-            p.when,
-            p.customer,
-            rs(p.amount),
-            "+" + p.points,
+          rows={purchases.map((p) => [
+            p._id,
+            new Date(p.createdAt).toLocaleString("en-LK", {
+              timeZone: "Asia/Colombo",
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false,
+            }),
+            p.customer.name,
+            p.amount,
+            p.details,
           ])}
         />
       </div>

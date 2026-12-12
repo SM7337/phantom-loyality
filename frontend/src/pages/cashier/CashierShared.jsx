@@ -4,7 +4,11 @@ import { Link } from "react-router";
 export const NoEmployer = () => (
   <div className="cd">
     <h3>No employer selected</h3>
-    <p className="mut" style={{ marginBottom: 14 }}>Pick the business you are working for first.</p>
-    <Link to="/cashier/employers" className="btn">Choose employer</Link>
+    <p className="mut" style={{ marginBottom: 14 }}>
+      Pick the business you are working for first.
+    </p>
+    <Link to="/dashboard/cashier/employers" className="btn">
+      Choose employer
+    </Link>
   </div>
 );

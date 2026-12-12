@@ -39,7 +39,14 @@ const NAV = [
 ];
 
 export default function BusinessDashboard() {
-  const { user, loading, logout, newBusiness, updateBusinessName } = useAuth();
+  const {
+    user,
+    logout,
+    newBusiness,
+    updateBusinessName,
+    createCashier,
+    deleteCashier,
+  } = useAuth();
   const { userData, refreshUserData, isLoading } = useOutletContext();
 
   const [selectedBusinessId, setSelectedBusinessId] = useState(0);
@@ -52,6 +59,11 @@ export default function BusinessDashboard() {
     () => localStorage.getItem("overviewScope") ?? "current",
   ); // "current" | "all"
 
+  // close the mobile sidebar after changing page, or with Escape
+  useEffect(() => {
+    const fn = () => setOpen(false);
+    fn();
+  }, [pathname]);
   useEffect(() => {
     if (!user) return;
     refreshUserData();
@@ -94,7 +106,7 @@ export default function BusinessDashboard() {
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  if (loading)
+  if (isLoading)
     return (
       <div id="dash">
         <p className="mn mut">Loading your workspace...</p>
@@ -106,6 +118,32 @@ export default function BusinessDashboard() {
     userData?.businesses?.find(
       (business) => business._id === selectedBusinessId,
     ) ?? userData?.businesses?.[0];
+
+  const addCashier = async (username) => {
+    try {
+      const result = await createCashier(current._id, username);
+
+      await refreshUserData();
+
+      return { success: true, message: result.message };
+    } catch (error) {
+      console.error("Failed to add cashier:", error);
+      return { success: false, message: error.message };
+    }
+  };
+
+  const fireCashier = async (cid) => {
+    try {
+      const result = await deleteCashier(cid);
+
+      await refreshUserData();
+
+      return { success: true, message: result.message };
+    } catch (error) {
+      console.error("Failed to fire cashier:", error);
+      return { success: false, message: error.message };
+    }
+  };
 
   const logo = (
     <div className="lg">
@@ -218,12 +256,14 @@ export default function BusinessDashboard() {
             userData,
             current,
             addBusiness,
+            addCashier,
             renameBusiness,
             scope,
             setScope,
             isLoading,
             selectedBusinessId,
             setSelectedBusinessId,
+            fireCashier,
           }}
         />
       </main>

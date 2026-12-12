@@ -63,6 +63,21 @@ export function AuthProvider({ children }) {
     return await api("PATCH", "user/business/pph", { id: id, pph: pph });
   };
 
+  const createCashier = async (bid, username) => {
+    return await api("POST", "user/business/newCashier", {
+      bid: bid,
+      username: username,
+    });
+  };
+
+  const deleteCashier = async (cid) => {
+    return await api("POST", "user/business/fireCashier", { cid });
+  };
+
+  const newPurchase = async (data) => {
+    return await api("POST", "user/cashier/new", data);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -75,6 +90,9 @@ export function AuthProvider({ children }) {
         updateBusinessName,
         getUserData,
         updatePph,
+        createCashier,
+        deleteCashier,
+        newPurchase,
       }}
     >
       {children}

@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  useLocation,
+  useOutletContext,
+} from "react-router";
 import {
   Home,
   LogOut,
@@ -18,45 +25,54 @@ const NAV = [
   ["redeems", "Redeems", RotateCcw],
 ];
 
-// TODO: GET the businesses this cashier is enrolled in
-const SAMPLE_EMPLOYERS = [
-  { _id: "b1", businessName: "Lanka Coffee House", role: "Cashier" },
-  { _id: "b2", businessName: "Negombo Bakery", role: "Cashier" },
-  { _id: "b3", businessName: "Ceylon Spice Mart", role: "Cashier" },
-];
-
 export default function CashierDashboard() {
-  const { user, loading, logout } = useAuth();
+  const { userData, refreshUserData, isLoading } = useOutletContext();
+  const { user, logout, newPurchase } = useAuth();
   const [open, setOpen] = useState(false); // mobile sidebar
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
   const { pathname } = useLocation();
 
-  const [employers] = useState(SAMPLE_EMPLOYERS); // TODO: replace with the API result
-  const [selectedId, setSelectedId] = useState(() =>
-    localStorage.getItem("cashierBusinessId"),
-  );
-  const current = employers.find((b) => b._id === selectedId) ?? employers[0];
+  const [selectedId, setSelectedId] = useState(0);
 
   const select = (id) => {
     setSelectedId(id);
-    localStorage.setItem("cashierBusinessId", id);
   };
 
   // close the mobile sidebar after changing page, or with Escape
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const fn = () => setOpen(false);
+    fn();
+  }, [pathname]);
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  if (loading)
+  const employers = userData?.employers;
+
+  const current = employers.find((b) => b._id === selectedId) ?? employers[0];
+
+  const recordPurchase = async (data) => {
+    try {
+      const result = await newPurchase(data);
+
+      await refreshUserData();
+
+      return { success: true, message: result.message };
+    } catch (error) {
+      console.error("Failed to record purchase:", error);
+      return { success: false, message: error.message };
+    }
+  };
+
+  if (isLoading)
     return (
       <div id="dash">
         <p className="mn mut">Loading your workspace...</p>
       </div>
     );
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/" replace />;
 
   const logo = (
     <div className="lg">
@@ -143,7 +159,7 @@ export default function CashierDashboard() {
         </button>
         <Link to="/cashier/employers" className="me biz">
           <small>Current employer</small>
-          <b>{current?.businessName ?? "No employer yet"}</b>
+          <b>{current?.name ?? "No employer yet"}</b>
         </Link>
         <div className="me">
           <b>{user.name || user.email}</b>
@@ -152,7 +168,7 @@ export default function CashierDashboard() {
       </aside>
 
       <main className="mn" key={pathname}>
-        <Outlet context={{ employers, current, select }} />
+        <Outlet context={{ userData, current, select, recordPurchase }} />
       </main>
     </div>
   );
