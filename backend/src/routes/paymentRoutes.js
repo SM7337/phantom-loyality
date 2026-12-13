@@ -23,6 +23,46 @@ router.get("/status", async (req, res) => {
   }
 });
 
+// Payment history: the Polar orders of this user (the first charge and every renewal)
+router.get("/history", async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    // customer id covers everything, including old subscriptions; the subscription id is the fallback
+    const filter = user.polarCustomerId
+      ? { customer_id: user.polarCustomerId }
+      : user.polarSubscriptionId
+        ? { subscription_id: user.polarSubscriptionId }
+        : null;
+
+    if (!filter) return res.json({ payments: [] });
+
+    const payments = [];
+    // NOTE: check iterList and the field names against your installed SDK types
+    for await (const order of polar.orders.iterList({
+      ...filter,
+      limit: 50,
+      sorting: ["-created_at"],
+    })) {
+      payments.push({
+        id: order.id,
+        createdAt: order.created_at,
+        description: order.description || order.product?.name || "Payment",
+        amount: (order.total_amount ?? 0) / 100, // Polar amounts are in cents
+        currency: order.currency || "usd",
+        status: order.status,
+      });
+      if (payments.length >= 50) break;
+    }
+
+    res.json({ payments });
+  } catch (error) {
+    console.error("Payment history error:", error);
+    res.status(500).json({ message: "Failed to load payment history" });
+  }
+});
+
 router.post("/checkout", async (req, res) => {
   try {
     const user = await User.findById(req.user._id);

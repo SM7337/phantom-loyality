@@ -29,6 +29,11 @@ async function syncSubscription(sub) {
   }
 
   user.polarSubscriptionId = sub.id;
+  user.polarCustomerId =
+    sub.customer_id ??
+    sub.customerId ??
+    sub.customer?.id ??
+    user.polarCustomerId;
   // the new SDK uses snake_case; camelCase is kept as a fallback
   user.cancelAtPeriodEnd = Boolean(
     sub.cancel_at_period_end ?? sub.cancelAtPeriodEnd,

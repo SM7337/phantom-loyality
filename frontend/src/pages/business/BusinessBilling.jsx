@@ -4,8 +4,6 @@ import { Top, Badge, Table, PLANS } from "./BusinessPages";
 import { useNotifications } from "../../context/useNotifications";
 
 /* ---------- Billing ---------- */
-// TODO: GET the payments of the selected business
-const SAMPLE_PAYMENTS = [{ id: "ord_sbx_1a90", amount: 9.99, status: "paid" }];
 
 const RANK = { free: 0, premium: 1, enterprise: 2 };
 
@@ -20,6 +18,40 @@ async function fetchStatus() {
     return null;
   }
 }
+
+// The user's payments from Polar. null means it failed.
+async function fetchHistory() {
+  try {
+    const response = await fetch("/api/payments/history", {
+      credentials: "include",
+    });
+    if (!response.ok) return null;
+    return (await response.json()).payments ?? [];
+  } catch {
+    return null;
+  }
+}
+
+const formatMoney = (amount, currency) => {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency.toUpperCase(),
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency.toUpperCase()}`;
+  }
+};
+
+const formatDate = (iso) =>
+  new Date(iso).toLocaleString("en-LK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 
 async function post(url, body) {
   const response = await fetch(url, {
@@ -39,6 +71,8 @@ export default function Billing() {
   const { userData, refreshUserData } = useOutletContext();
   const [status, setStatus] = useState(null); // fresh { plan, cancelAtPeriodEnd, currentPeriodEnd } from /api/payments/status
   const sub = status ?? userData?.subscription;
+  const [payments, setPayments] = useState(null); // null = still loading
+  const [paymentsFailed, setPaymentsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
@@ -50,6 +84,13 @@ export default function Billing() {
   useEffect(() => {
     let cancelled = false;
 
+    const loadPayments = async () => {
+      const list = await fetchHistory();
+      if (cancelled) return;
+      setPaymentsFailed(list === null);
+      setPayments(list ?? []);
+    };
+
     if (new URLSearchParams(window.location.search).has("polar")) {
       sessionStorage.setItem("polarPoll", "8");
       window.history.replaceState(null, "", window.location.pathname); // a reload must not start it again
@@ -57,6 +98,7 @@ export default function Billing() {
 
     (async () => {
       let left = Number(sessionStorage.getItem("polarPoll") ?? 0);
+      loadPayments(); // show the history right away, don't wait for the polling
       let data = await fetchStatus();
 
       while (!cancelled && data?.plan === "free" && left > 0) {
@@ -72,6 +114,7 @@ export default function Billing() {
 
       const wasPolling = sessionStorage.getItem("polarPoll") !== null;
       sessionStorage.removeItem("polarPoll");
+      if (wasPolling) await loadPayments(); // the new order may have arrived while polling
       if (wasPolling && data && data.plan !== "free") refreshUserData?.(); // one refresh so the sidebar, limits, etc. update
     })();
 
@@ -215,15 +258,31 @@ export default function Billing() {
       </div>
       <div className="cd">
         <h3>Payment history</h3>
-        <Table
-          head={["Order", "Amount", "Status"]}
-          rows={SAMPLE_PAYMENTS.map((p) => [
-            p.id,
-            p.id,
-            "$" + p.amount,
-            <Badge>{p.status}</Badge>,
-          ])}
-        />
+        {payments === null ? (
+          <p className="mut">Loading payments...</p>
+        ) : paymentsFailed ? (
+          <p role="alert" className="mut">
+            Couldn’t load your payment history.
+          </p>
+        ) : (
+          <Table
+            head={["Date", "Description", "Amount", "Status"]}
+            empty="No payments yet"
+            rows={payments.map((p) => [
+              p.id,
+              formatDate(p.createdAt),
+              p.description,
+              formatMoney(p.amount, p.currency),
+              <Badge
+                tone={
+                  p.status === "paid" ? "" : p.status === "pending" ? "y" : "r"
+                }
+              >
+                {p.status.replace("_", " ")}
+              </Badge>,
+            ])}
+          />
+        )}
       </div>
     </>
   );

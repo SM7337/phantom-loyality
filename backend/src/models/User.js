@@ -44,6 +44,7 @@ const userSchema = new mongoose.Schema(
     polarSubscriptionId: String,
     cancelAtPeriodEnd: { type: Boolean, default: false },
     currentPeriodEnd: Date,
+    polarCustomerId: String,
   },
   {
     timestamps: true,
