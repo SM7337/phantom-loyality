@@ -18,6 +18,33 @@ export const Top = ({ kicker, title, children }) => (
   </div>
 );
 
+export const PLANS = {
+  free: {
+    label: "Free",
+    price: "$0",
+    customers: "50",
+    messaging: false,
+    analytics: false,
+    support: false,
+  },
+  premium: {
+    label: "Premium",
+    price: "$9.99/mo",
+    customers: "1,000",
+    messaging: true,
+    analytics: true,
+    support: false,
+  },
+  enterprise: {
+    label: "Enterprise",
+    price: "Custom",
+    customers: "Unlimited",
+    messaging: true,
+    analytics: true,
+    support: true,
+  },
+};
+
 export const Badge = ({ tone = "", children }) => (
   <span className={`bd ${tone}`}>{children}</span>
 );

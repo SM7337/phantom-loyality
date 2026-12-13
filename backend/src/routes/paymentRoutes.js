@@ -1,0 +1,101 @@
+const express = require("express");
+const router = express.Router();
+const polar = require("../config/polar");
+const User = require("../models/User");
+const { requireAuth } = require("../middleware/auth.js");
+
+router.use(requireAuth); // checkout and cancel are for logged-in users only
+
+// Lightweight read of the user's plan. The Billing page polls this after checkout.
+router.get("/status", async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    res.json({
+      plan: user.plan ?? "free",
+      cancelAtPeriodEnd: Boolean(user.cancelAtPeriodEnd),
+      currentPeriodEnd: user.currentPeriodEnd ?? null,
+    });
+  } catch (error) {
+    console.error("Status error:", error);
+    res.status(500).json({ message: "Failed to load the subscription" });
+  }
+});
+
+router.post("/checkout", async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    if ((user.plan ?? "free") !== "free") {
+      return res
+        .status(409)
+        .json({ message: "You are already on a paid plan" });
+    }
+
+    // Prevent external redirect URLs.
+    const returnUrl = new URL(
+      req.body.returnPath || "/",
+      process.env.FRONTEND_URL,
+    );
+
+    if (returnUrl.origin !== new URL(process.env.FRONTEND_URL).origin) {
+      return res.status(400).json({ message: "Invalid return URL" });
+    }
+
+    const separator = returnUrl.search ? "&" : "?";
+
+    const successUrl =
+      `${returnUrl.origin}${returnUrl.pathname}${returnUrl.search}` +
+      `${separator}polar=success&checkout_id={CHECKOUT_ID}`;
+
+    const checkout = await polar.checkouts.create({
+      products: [process.env.POLAR_PRODUCT_ID],
+      success_url: successUrl,
+      return_url: returnUrl.toString(),
+      customer_email: user.email,
+      // The webhook uses this to know which user paid
+      metadata: { userId: String(user._id) },
+    });
+
+    // Fallback link in case the metadata is ever missing from a webhook
+    user.polarCheckoutId = checkout.id;
+    await user.save();
+
+    res.json({ checkoutUrl: checkout.url });
+  } catch (error) {
+    console.error("Polar checkout error:", error);
+    res.status(500).json({ message: "Failed to create checkout" });
+  }
+});
+
+// Cancels at the end of the billing period. The plan flips to free when Polar sends subscription.revoked.
+router.post("/cancel", async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user?.polarSubscriptionId) {
+      return res
+        .status(409)
+        .json({ message: "No active subscription to cancel" });
+    }
+
+    // NOTE: the new SDK takes the id first, then a snake_case body. Check it against your installed types.
+    await polar.subscriptions.update(user.polarSubscriptionId, {
+      cancel_at_period_end: true,
+    });
+
+    user.cancelAtPeriodEnd = true;
+    await user.save();
+
+    res.json({
+      message:
+        "Cancellation scheduled. Your plan stays active until the end of the billing period.",
+    });
+  } catch (error) {
+    console.error("Polar cancel error:", error);
+    res.status(500).json({ message: "Failed to cancel the subscription" });
+  }
+});
+
+module.exports = router;

@@ -2,6 +2,10 @@ import { useOutletContext, useNavigate } from "react-router";
 import { ScopeToggle, Top, rs } from "./BusinessPages";
 import TransactionChart from "./components/TransactionChart";
 import LoyaltyPointsChart from "./components/LoyaltyPointsChart";
+import RedeemStatusChart from "./components/RedeemStatusChart";
+import TopCustomersChart from "./components/TopCustomersChart";
+import TopRewardsChart from "./components/TopRewardsChart";
+import RedemptionRate from "./components/RedemptionRate";
 
 // TODO: replace with totals from your API
 const SAMPLE_STATS = {
@@ -13,12 +17,12 @@ const SAMPLE_STATS = {
   members: 8,
 };
 
-function getDailyPurchaseHistory(purchases, scopeIds) {
+function getDailyPurchaseHistory(purchases, scopeIds, n = 7) {
   const today = new Date();
   const days = [];
 
-  // Generate the last 7 days
-  for (let i = 6; i >= 0; i--) {
+  // Generate the last n days
+  for (let i = n - 1; i >= 0; i--) {
     const date = new Date(today);
     date.setDate(today.getDate() - i);
 
@@ -109,6 +113,57 @@ function getDailyPointsHistory(purchases, scopeIds) {
   return days.map(({ key, ...day }) => day);
 }
 
+// ---- analytics helpers (all respect the selected business scope) ----
+const redeemInScope = (r, scopeIds) =>
+  scopeIds.includes(String(r.business?._id ?? r.business));
+
+function getRedeemStatusSplit(redeems, scopeIds) {
+  const counts = { Completed: 0, Pending: 0, Rejected: 0 };
+  redeems.forEach((r) => {
+    if (!redeemInScope(r, scopeIds)) return;
+    if (r.status === "completed") counts.Completed += 1;
+    else if (r.status === "pending") counts.Pending += 1;
+    else counts.Rejected += 1; // rejected, cancelled, anything else
+  });
+  return Object.entries(counts).map(([name, value]) => ({ name, value }));
+}
+
+function getTopCustomers(purchases, scopeIds) {
+  const totals = new Map();
+  purchases.forEach((p) => {
+    if (!scopeIds.includes(p.employer?._id)) return;
+    const id = p.customer?._id ?? p.customer?.username ?? "unknown";
+    const name = p.customer?.name || p.customer?.username || "Unknown";
+    const row = totals.get(id) ?? { name, spent: 0 };
+    row.spent += p.amount || 0;
+    totals.set(id, row);
+  });
+  return [...totals.values()].sort((a, b) => b.spent - a.spent).slice(0, 5);
+}
+
+function getTopRewards(redeems, scopeIds) {
+  const counts = new Map();
+  redeems.forEach((r) => {
+    if (!redeemInScope(r, scopeIds) || r.status !== "completed") return;
+    const name = r.rewardName || "Unknown";
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  });
+  return [...counts.entries()]
+    .map(([name, redeems]) => ({ name, redeems }))
+    .sort((a, b) => b.redeems - a.redeems)
+    .slice(0, 5);
+}
+
+function getPointsTotals(purchases, redeems, scopeIds) {
+  const issued = purchases
+    .filter((p) => scopeIds.includes(p.employer?._id))
+    .reduce((sum, p) => sum + (p.pointsGiven || 0), 0);
+  const redeemed = redeems
+    .filter((r) => redeemInScope(r, scopeIds) && r.status === "completed")
+    .reduce((sum, r) => sum + (r.rewardPrice || 0), 0);
+  return { issued, redeemed };
+}
+
 function Stat({ label, value, note }) {
   return (
     <div className="cd kp">
@@ -129,6 +184,9 @@ export default function BusinessOverview() {
   }
 
   const data = getDailyPurchaseHistory(userData.businessPurchases, scopeIds);
+
+  const redeems = userData.businessRedeems || [];
+  const totals = getPointsTotals(userData.businessPurchases, redeems, scopeIds);
 
   return (
     <>
@@ -158,11 +216,30 @@ export default function BusinessOverview() {
       </div>
       <div className="g g2e">
         <TransactionChart
-          data={getDailyPurchaseHistory(userData.businessPurchases, scopeIds)}
+          weekData={getDailyPurchaseHistory(
+            userData.businessPurchases,
+            scopeIds,
+            7,
+          )}
+          monthData={getDailyPurchaseHistory(
+            userData.businessPurchases,
+            scopeIds,
+            30,
+          )}
         />
         <LoyaltyPointsChart
           data={getDailyPointsHistory(userData.businessPurchases, scopeIds)}
         />
+      </div>
+      <div className="g g2e">
+        <TopCustomersChart
+          data={getTopCustomers(userData.businessPurchases, scopeIds)}
+        />
+        <TopRewardsChart data={getTopRewards(redeems, scopeIds)} />
+      </div>
+      <div className="g g2e">
+        <RedeemStatusChart data={getRedeemStatusSplit(redeems, scopeIds)} />
+        <RedemptionRate issued={totals.issued} redeemed={totals.redeemed} />
       </div>
     </>
   );

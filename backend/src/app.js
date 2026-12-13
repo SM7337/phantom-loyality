@@ -10,13 +10,21 @@ const app = express();
 
 // Middleware
 app.use(cors());
-app.use(express.json());
 
-app.use(cookieParser()); // must come before passport, since the JWT strategy reads cookies
+const polarWebhook = require("./controllers/polarWebhook");
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }), // raw body, only for this route
+  polarWebhook,
+);
+
+app.use(express.json());
+app.use(cookieParser()); // before passport, since the JWT strategy reads cookies
 app.use(passport.initialize());
 
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
+app.use("/api/payments", require("./routes/paymentRoutes")); // once, after passport
 
 // Test route
 app.get("/api/health", (req, res) => {

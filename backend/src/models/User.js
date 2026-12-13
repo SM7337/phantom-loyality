@@ -33,6 +33,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+
+    plan: {
+      type: String,
+      enum: ["free", "premium", "enterprise"],
+      default: "free",
+    },
+
+    polarCheckoutId: String,
+    polarSubscriptionId: String,
+    cancelAtPeriodEnd: { type: Boolean, default: false },
+    currentPeriodEnd: Date,
   },
   {
     timestamps: true,
