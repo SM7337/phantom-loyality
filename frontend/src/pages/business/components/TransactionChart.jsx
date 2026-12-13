@@ -8,6 +8,7 @@ import {
   Tooltip,
 } from "recharts";
 
+// TODO: replace with transactions per day from your API
 const data = [
   { day: "Mon", transactions: 32 },
   { day: "Tue", transactions: 45 },
@@ -20,33 +21,24 @@ const data = [
 
 export default function TransactionChart() {
   return (
-    <div className="surface-card w-full p-6">
-      <div className="mb-6">
-        <h2 className="text-on-surface text-lg font-semibold">
-          Transaction Activity
-        </h2>
-        <p className="text-secondary/60 text-sm">
-          Transactions over the last 7 days
-        </p>
-      </div>
+    <div className="cd">
+      <h3>Transaction activity</h3>
+      <small>Transactions over the last 7 days</small>
 
-      <div className="h-[280px] w-full">
+      <div style={{ height: 280, width: "100%", marginTop: 16 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid
-              stroke="var(--md-outline-variant)"
-              vertical={false}
-            />
+            <CartesianGrid stroke="var(--bd)" vertical={false} />
 
             <XAxis
               dataKey="day"
-              stroke="var(--md-secondary)"
+              stroke="var(--mut)"
               axisLine={false}
               tickLine={false}
             />
 
             <YAxis
-              stroke="var(--md-secondary)"
+              stroke="var(--mut)"
               axisLine={false}
               tickLine={false}
               allowDecimals={false}
@@ -54,27 +46,27 @@ export default function TransactionChart() {
 
             <Tooltip
               contentStyle={{
-                backgroundColor: "var(--md-surface-container-high)",
-                border: "1px solid var(--md-outline-variant)",
-                borderRadius: "8px",
-                color: "var(--md-on-surface)",
+                backgroundColor: "var(--bg2)",
+                border: "1px solid var(--bd)",
+                borderRadius: "12px",
+                color: "var(--fg)",
               }}
-              cursor={{ fill: "var(--md-hover)" }}
+              cursor={{ fill: "var(--cd)" }}
               itemStyle={{
                 textTransform: "capitalize",
-                color: "var(--md-primary)",
+                color: "var(--fg)",
               }}
               labelStyle={{
                 textTransform: "capitalize",
-                color: "var(--md-on-surface)",
+                color: "var(--fg)",
               }}
             />
 
             <Bar
               dataKey="transactions"
-              fill="var(--md-primary)"
+              fill="var(--hl)"
               radius={[6, 6, 0, 0]}
-              barSize={96}
+              maxBarSize={56}
             />
           </BarChart>
         </ResponsiveContainer>

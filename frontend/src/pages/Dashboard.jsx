@@ -21,6 +21,8 @@ export default function Dashboard() {
     }
   }, [getUserData]);
 
+  console.log(userData);
+
   useEffect(() => {
     let cancelled = false;
 

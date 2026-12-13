@@ -13,7 +13,7 @@ export default function UserPurchases() {
   if (!current)
     return (
       <>
-        <Top kicker="Loyalty member" title="Purchases" />
+        <Top title="Purchases" />
         <NoBusiness />
       </>
     );
@@ -23,7 +23,7 @@ export default function UserPurchases() {
       <Top kicker={current.business.businessName} title="Purchase history" />
       <div className="cd">
         <Table
-          head={["When", "Cashier", "Amount", "Details"]}
+          head={["When", "Cashier", "Amount", "Points Earned", "Details"]}
           empty="No purchases yet"
           rows={purchases.map((p) => [
             p._id,
@@ -38,6 +38,7 @@ export default function UserPurchases() {
             }),
             p.cashier.name,
             p.amount,
+            p.pointsGiven,
             p.details || "–",
           ])}
         />

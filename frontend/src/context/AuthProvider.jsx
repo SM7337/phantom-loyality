@@ -78,6 +78,26 @@ export function AuthProvider({ children }) {
     return await api("POST", "user/cashier/new", data);
   };
 
+  const createReward = async (data) => {
+    return await api("POST", "user/business/createReward", data);
+  };
+
+  const editReward = async (data) => {
+    return await api("PATCH", "user/business/editReward", data);
+  };
+
+  const deleteReward = async (rid) => {
+    return await api("POST", "user/business/deleteReward", { rid });
+  };
+
+  const claimReward = async (rid) => {
+    return await api("POST", "user/customer/claimReward", { rid });
+  };
+
+  const acceptOrRejectRedeem = async (data) => {
+    return await api("PATCH", "user/cashier/acceptOrRejectRedeem", data);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -93,6 +113,11 @@ export function AuthProvider({ children }) {
         createCashier,
         deleteCashier,
         newPurchase,
+        createReward,
+        editReward,
+        deleteReward,
+        claimReward,
+        acceptOrRejectRedeem,
       }}
     >
       {children}

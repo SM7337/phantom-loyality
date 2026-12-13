@@ -26,6 +26,12 @@ const purchaseSchema = new mongoose.Schema(
       default: 0,
     },
 
+    pointsGiven: {
+      type: Number,
+      required: true,
+      default: 0,
+    },
+
     details: {
       type: String,
       required: true,

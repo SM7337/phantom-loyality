@@ -9,6 +9,7 @@ import {
   Legend,
 } from "recharts";
 
+// TODO: replace with points issued/redeemed per week from your API
 const data = [
   { week: "Week 1", issued: 4200, redeemed: 1200 },
   { week: "Week 2", issued: 5100, redeemed: 1800 },
@@ -16,35 +17,29 @@ const data = [
   { week: "Week 4", issued: 6200, redeemed: 2500 },
 ];
 
+const ISSUED = "var(--hl)";
+const REDEEMED = "#d9a400";
+
 export default function LoyaltyPointsChart() {
   return (
-    <div className="surface-card w-full p-6">
-      <div className="mb-6">
-        <h2 className="text-on-surface text-lg font-semibold">
-          Loyalty Points Overview
-        </h2>
-        <p className="text-secondary/60 text-sm">
-          Points earned vs redeemed over the last 30 days
-        </p>
-      </div>
+    <div className="cd">
+      <h3>Loyalty points overview</h3>
+      <small>Points earned vs redeemed over the last 30 days</small>
 
-      <div className="h-[280px] w-full">
+      <div style={{ height: 280, width: "100%", marginTop: 16 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>
-            <CartesianGrid
-              stroke="var(--md-outline-variant)"
-              vertical={false}
-            />
+            <CartesianGrid stroke="var(--bd)" vertical={false} />
 
             <XAxis
               dataKey="week"
-              stroke="var(--md-secondary)"
+              stroke="var(--mut)"
               axisLine={false}
               tickLine={false}
             />
 
             <YAxis
-              stroke="var(--md-secondary)"
+              stroke="var(--mut)"
               axisLine={false}
               tickLine={false}
               allowDecimals={false}
@@ -52,34 +47,29 @@ export default function LoyaltyPointsChart() {
 
             <Tooltip
               contentStyle={{
-                backgroundColor: "var(--md-surface-container-high)",
-                border: "1px solid var(--md-outline-variant)",
-                borderRadius: "8px",
-                color: "var(--md-on-surface)",
+                backgroundColor: "var(--bg2)",
+                border: "1px solid var(--bd)",
+                borderRadius: "12px",
+                color: "var(--fg)",
               }}
-              cursor={{ stroke: "var(--md-outline)" }}
-              itemStyle={{
-                textTransform: "capitalize",
-                color: "var(--md-primary)",
-              }}
-              labelStyle={{
-                color: "var(--md-on-surface)",
-              }}
+              cursor={{ stroke: "var(--bd)" }}
+              itemStyle={{ color: "var(--fg)" }}
+              labelStyle={{ color: "var(--fg)" }}
             />
 
             <Legend
-              formatter={(value) =>
-                value.charAt(0).toUpperCase() + value.slice(1)
-              }
+              formatter={(value) => (
+                <span style={{ color: "var(--fg)" }}>{value}</span>
+              )}
             />
 
             <Line
               type="monotone"
               dataKey="issued"
               name="Points Issued"
-              stroke="var(--md-primary)"
+              stroke={ISSUED}
               strokeWidth={3}
-              dot={{ r: 4, fill: "var(--md-primary)" }}
+              dot={{ r: 4, fill: ISSUED }}
               activeDot={{ r: 7 }}
             />
 
@@ -87,9 +77,9 @@ export default function LoyaltyPointsChart() {
               type="monotone"
               dataKey="redeemed"
               name="Points Redeemed"
-              stroke="var(--md-tertiary)"
+              stroke={REDEEMED}
               strokeWidth={3}
-              dot={{ r: 4, fill: "var(--md-tertiary)" }}
+              dot={{ r: 4, fill: REDEEMED }}
               activeDot={{ r: 7 }}
             />
           </LineChart>

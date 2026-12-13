@@ -1,5 +1,7 @@
 import { useOutletContext, useNavigate } from "react-router";
 import { ScopeToggle, Top, rs } from "./BusinessPages";
+import TransactionChart from "./components/TransactionChart";
+import LoyaltyPointsChart from "./components/LoyaltyPointsChart";
 
 // TODO: replace with totals from your API
 const SAMPLE_STATS = {
@@ -10,22 +12,6 @@ const SAMPLE_STATS = {
   redemptions: 4,
   members: 8,
 };
-const SAMPLE_WEEK = [
-  ["Sat", 18000],
-  ["Sun", 26000],
-  ["Mon", 14000],
-  ["Tue", 22000],
-  ["Wed", 31000],
-  ["Thu", 27000],
-  ["Fri", 46500],
-];
-const SAMPLE_TOP = [
-  ["Nimali Perera", 48200],
-  ["Kasun Silva", 41750],
-  ["Ayesha Fernando", 36900],
-  ["Dinesh Jayasuriya", 29300],
-  ["Tharushi Wijesinghe", 24100],
-];
 
 function Stat({ label, value, note }) {
   return (
@@ -40,7 +26,6 @@ function Stat({ label, value, note }) {
 export default function BusinessOverview() {
   const { scope, current, userData } = useOutletContext(); // scopeIds is also available for your future API calls
   const s = SAMPLE_STATS;
-  const max = Math.max(1, ...SAMPLE_WEEK.map(([, v]) => v));
   const navigate = useNavigate();
 
   if (userData.businesses.length === 0) {
@@ -73,31 +58,9 @@ export default function BusinessOverview() {
         />
         <Stat label="Members" value={s.members} />
       </div>
-      <div className="g g2">
-        <div className="cd">
-          <h3>Sales · last 7 days</h3>
-          <div className="chart">
-            {SAMPLE_WEEK.map(([day, v]) => (
-              <div
-                key={day}
-                style={{ height: Math.max((v / max) * 100, 3) + "%" }}
-              >
-                <em>{Math.round(v / 1000)}k</em>
-                <span>{day}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="cd">
-          <h3>Top customers</h3>
-          {SAMPLE_TOP.map(([name, total], i) => (
-            <div className="cu" key={name}>
-              <span className="rk">{i + 1}</span>
-              <span>{name}</span>
-              <b>{rs(total)}</b>
-            </div>
-          ))}
-        </div>
+      <div className="g g2e">
+        <TransactionChart />
+        <LoyaltyPointsChart />
       </div>
     </>
   );

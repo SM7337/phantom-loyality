@@ -9,6 +9,12 @@ import Dashboard from "./pages/Dashboard";
 import BusinessDashboard from "./pages/business/BusinessDashboard";
 import BusinessList from "./pages/business/BusinessList";
 import BusinessOverview from "./pages/business/BusinessOverview";
+import BusinessCashiers from "./pages/business/BusinessCashiers";
+import BusinessCustomers from "./pages/business/BusinessCustomers";
+import BusinessPurchases from "./pages/business/BusinessPurchases";
+import BusinessRewards from "./pages/business/BusinessRewards";
+import BusinessBilling from "./pages/business/BusinessBilling";
+import BusinessRedeems from "./pages/business/BusinessRedeems";
 
 import CashierDashboard from "./pages/cashier/CashierDashboard";
 import CashierEmployers from "./pages/cashier/CashierEmployers";
@@ -17,20 +23,12 @@ import CashierRedeemes from "./pages/cashier/CashierRedeems";
 
 import UserDashboard from "./pages/user/UserDashboard";
 import UserOverview from "./pages/user/UserOverview";
-import UserBusinesses from "./pages/user/UserBusinesses";
+import UserMemberships from "./pages/user/UserMemberships";
 import UserPurchases from "./pages/user/UserPurchases";
 import UserRedeems from "./pages/user/UserRedeems";
 import UserRewards from "./pages/user/UserRewards";
 
-import {
-  Purchases,
-  Customers,
-  Rewards,
-  Rules,
-  Messages,
-  Billing,
-} from "./pages/business/BusinessPages";
-import BusinessCashiers from "./pages/business/BusinessCashiers";
+import { Rules, Messages } from "./pages/business/BusinessPages";
 
 const router = createBrowserRouter([
   {
@@ -63,12 +61,13 @@ const router = createBrowserRouter([
               { path: "overview", element: <BusinessOverview /> },
               { path: "businesses", element: <BusinessList /> },
               { path: "cashiers", element: <BusinessCashiers /> },
-              { path: "purchases", element: <Purchases /> },
-              { path: "customers", element: <Customers /> },
-              { path: "rewards", element: <Rewards /> },
+              { path: "purchases", element: <BusinessPurchases /> },
+              { path: "customers", element: <BusinessCustomers /> },
+              { path: "rewards", element: <BusinessRewards /> },
+              { path: "redeems", element: <BusinessRedeems /> },
               { path: "rules", element: <Rules /> },
               { path: "messages", element: <Messages /> },
-              { path: "billing", element: <Billing /> },
+              { path: "billing", element: <BusinessBilling /> },
             ],
           },
           {
@@ -90,7 +89,7 @@ const router = createBrowserRouter([
                 element: <Navigate to="overview" replace />,
               },
               { path: "overview", element: <UserOverview /> },
-              { path: "businesses", element: <UserBusinesses /> },
+              { path: "businesses", element: <UserMemberships /> },
               { path: "purchases", element: <UserPurchases /> },
               { path: "redeems", element: <UserRedeems /> },
               { path: "rewards", element: <UserRewards /> },

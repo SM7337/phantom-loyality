@@ -30,13 +30,13 @@ const NAV = [
 ];
 
 export default function UserDashboard() {
-  const { userData, isLoading } = useOutletContext();
+  const { userData, isLoading, refreshUserData } = useOutletContext();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false); // mobile sidebar
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
   const { pathname } = useLocation();
 
-  const memberships = userData?.membershipBusinesses ?? [];
+  const memberships = userData?.userMemberships ?? [];
 
   const [selectedBusinessId, setSelectedBusinessId] = useState(null);
 
@@ -51,13 +51,11 @@ export default function UserDashboard() {
   const [scope, setScopeState] = useState("all"); // "current" | "all"
 
   const select = (id) => {
-    console.log(id);
     setSelectedBusinessId(id);
   };
 
   const setScope = (value) => {
     setScopeState(value);
-    localStorage.setItem("userOverviewScope", value);
   };
 
   // close the mobile sidebar after changing page, or with Escape
@@ -167,12 +165,13 @@ export default function UserDashboard() {
           <b>{current?.business.businessName ?? "No business yet"}</b>
           {current && (
             <span className="bd">
-              {/* {current.points.toLocaleString("en-US")} points */}
+              {current.points.toLocaleString("en-US")} points
             </span>
           )}
         </Link>
         <div className="me">
-          <b>{user.name || user.email}</b>Loyalty member
+          <b>{user.name || user.email}</b>
+          <span className={`bd`}>CUSTOMER</span>
         </div>
       </aside>
 
@@ -185,6 +184,7 @@ export default function UserDashboard() {
             select,
             scope,
             setScope,
+            refreshUserData,
           }}
         />
       </main>

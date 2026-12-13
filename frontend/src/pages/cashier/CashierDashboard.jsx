@@ -168,7 +168,15 @@ export default function CashierDashboard() {
       </aside>
 
       <main className="mn" key={pathname}>
-        <Outlet context={{ userData, current, select, recordPurchase }} />
+        <Outlet
+          context={{
+            userData,
+            current,
+            select,
+            recordPurchase,
+            refreshUserData,
+          }}
+        />
       </main>
     </div>
   );

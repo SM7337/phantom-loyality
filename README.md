@@ -43,3 +43,14 @@
 - The user will see businesses they are registered as loyalty customers, select them and then view purchase history, reward list and also each business will showcase their points amount and spending, also the user can see their redeem history with reference numbers. The overview page will show case cards of full spending graphs of daily spending, points cards just like in business overview.
 - Okay User dashboard somewhat functional. One more thing left is adding customers to the business customers tab.
 - So the one more thing is also over.
+
+### 12/13/2026
+
+- I'm gonna work on the reward system now.
+- Also opting out isn't working yet and need to be fixed.
+- BusinessPages have a lot of shared components needs relocating.
+- Only claiming rewards functionality is left.
+- Need a points redeemed page for business.
+- Redeems and returns needs to affect point balance.
+- The reward system is also done.
+- Gonna start working on notifications.

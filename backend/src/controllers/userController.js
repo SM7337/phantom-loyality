@@ -3,6 +3,43 @@ const Cashier = require("../models/Cashier");
 const User = require("../models/User");
 const Purchase = require("../models/Purchase");
 const Membership = require("../models/Membership");
+const Reward = require("../models/Reward");
+const Redeem = require("../models/Redeem");
+
+const generateReference = require("../utils/referenceGenerator");
+
+const registerCustomer = async (cid, bid) => {
+  const customer = await User.findById(cid);
+  const business = await Business.findById(bid);
+
+  if (!customer || !business) {
+    return { success: false, info: "customer or business not found." };
+  }
+
+  // Check existing membership
+  const existingMembership = await Membership.findOne({
+    customer: customer._id,
+    business: business._id,
+  });
+
+  if (existingMembership) {
+    return {
+      success: false,
+      message: "Customer is already a member.",
+    };
+  }
+
+  // Create membership
+  const membership = await Membership.create({
+    customer: customer._id,
+    business: business._id,
+  });
+
+  return {
+    success: true,
+    message: "Customer registered successfully.",
+  };
+};
 
 const getUserData = async (req, res) => {
   try {
@@ -52,18 +89,51 @@ const getUserData = async (req, res) => {
       .populate("employer", "businessName")
       .sort({ createdAt: -1 });
 
-    const dataBusinessIds = await Business.find({
-      owner: req.user._id,
-    }).distinct("_id");
-
-    data.membershipBusinesses = await Membership.find({
-      $or: [{ customer: req.user._id }, { business: { $in: dataBusinessIds } }],
+    // Memberships the logged-in user has with any business
+    data.userMemberships = await Membership.find({
+      customer: req.user._id,
     })
       .populate("business", "businessName pph owner")
       .populate("customer", "name username phone")
       .sort({ createdAt: -1 });
 
-    console.log(data);
+    // Memberships belonging to any business owned by the logged-in user
+    data.businessMembers = await Membership.find({
+      business: { $in: businessIds },
+    })
+      .populate("business", "businessName pph owner")
+      .populate("customer", "name username phone")
+      .sort({ createdAt: -1 });
+
+    data.businessRewards = await Reward.find({
+      business: { $in: businessIds },
+    }).sort({ createdAt: -1 });
+
+    const membershipsFr = await Membership.find({
+      customer: req.user._id,
+    });
+
+    const membershipBusinessIds = membershipsFr.map(
+      (membership) => membership.business,
+    );
+
+    data.membershipRewards = await Reward.find({
+      business: { $in: membershipBusinessIds },
+    }).sort({ createdAt: -1 });
+
+    data.customerRedeems = await Redeem.find({
+      customer: req.user._id,
+    }).sort({ createdAt: -1 });
+
+    data.businessRedeems = await Redeem.find({
+      business: { $in: businessIds },
+    }).sort({ createdAt: -1 });
+
+    data.cashierRedeems = await Redeem.find({
+      business: { $in: jobs.map((job) => job.employer._id) },
+    })
+      .populate("customer", "name username")
+      .sort({ createdAt: -1 });
 
     res.status(200).json(data);
   } catch (error) {
@@ -246,7 +316,7 @@ const newPurchase = async (req, res, next) => {
       });
     }
 
-    const membership = await Membership.findOne({
+    let membership = await Membership.findOne({
       customer: customer._id,
       business: employer._id,
     });
@@ -259,15 +329,34 @@ const newPurchase = async (req, res, next) => {
           message: result.info,
         });
       }
+      membership = await Membership.findOne({
+        customer: customer._id,
+        business: employer._id,
+      });
     }
+
+    // Add points
+    const pointsGiven = (amount / 100) * employer.pph;
 
     const purchase = await Purchase.create({
       cashier: req.user._id,
       customer: customer._id,
       employer: employer._id,
       amount: amount,
+      pointsGiven: pointsGiven,
       details: details,
     });
+
+    membership = await Membership.findByIdAndUpdate(
+      membership._id,
+      {
+        $inc: {
+          pointsEarned: pointsGiven,
+          points: pointsGiven,
+        },
+      },
+      { new: true },
+    );
 
     return res.status(200).json({
       message: "Purchase successfully",
@@ -278,37 +367,167 @@ const newPurchase = async (req, res, next) => {
   }
 };
 
-const registerCustomer = async (cid, bid) => {
-  const customer = await User.findById(cid);
-  const business = await Business.findById(bid);
+const createReward = async (req, res, next) => {
+  try {
+    const bid = req.body.bid;
+    const name = req.body.name;
+    const price = req.body.price;
 
-  if (!customer || !business) {
-    return { success: false, info: "customer or business not found." };
+    const business = await Business.findById(bid);
+
+    if (!business) {
+      return res.status(409).json({ error: "Business not found" });
+    }
+
+    const reward = await Reward.create({
+      business: bid,
+      name: name,
+      price: price,
+    });
+
+    console.log(reward);
+
+    res.status(201).json({
+      message: "Reward added successfully",
+    });
+  } catch (err) {
+    next(err);
+    return res.status(409).json({ error: "Failed to add reward" });
   }
+};
 
-  // Check existing membership
-  const existingMembership = await Membership.findOne({
-    customer: customer._id,
-    business: business._id,
-  });
+const editReward = async (req, res, next) => {
+  try {
+    const rid = req.body.rid;
+    const name = req.body.name;
+    const price = req.body.price;
 
-  if (existingMembership) {
-    return {
-      success: false,
-      message: "Customer is already a member.",
-    };
+    const reward = await Reward.findByIdAndUpdate(
+      rid,
+      { name, price },
+      { new: true, runValidators: true },
+    );
+
+    if (!reward) {
+      return res.status(404).json({ error: "Reward not found" });
+    }
+
+    res.status(200).json({
+      message: "Reward updated successfully",
+    });
+  } catch (err) {
+    next(err);
+    return res.status(409).json({ error: "Failed to edit reward" });
   }
+};
 
-  // Create membership
-  const membership = await Membership.create({
-    customer: customer._id,
-    business: business._id,
-  });
+const deleteReward = async (req, res, next) => {
+  try {
+    const rid = req.body.rid;
 
-  return {
-    success: true,
-    message: "Customer registered successfully.",
-  };
+    const reward = await Reward.findByIdAndDelete(rid);
+
+    if (!reward) {
+      return res.status(404).json({ error: "Reward not found" });
+    }
+
+    res.status(200).json({
+      message: "Reward deleted successfully",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const claimReward = async (req, res, next) => {
+  try {
+    const rid = req.body.rid;
+
+    const reward = await Reward.findById(rid).populate("business");
+
+    if (!reward) {
+      return res.status(404).json({ error: "Reward not found" });
+    }
+
+    if (!reward.business) {
+      return res.status(404).json({ error: "Business not found" });
+    }
+
+    const membership = await Membership.findOne({
+      customer: req.user._id,
+      business: reward.business,
+    });
+
+    if (!membership) {
+      return res.status(404).json({ error: "Membership not found" });
+    }
+
+    membership.points -= reward.price;
+    membership.pointsRedeemed += reward.price;
+
+    await membership.save();
+
+    const redeem = await Redeem.create({
+      business: reward.business._id,
+      customer: req.user._id,
+      referenceNumber: generateReference(),
+      rewardName: reward.name,
+      rewardPrice: reward.price,
+    });
+
+    res.status(200).json({
+      message: `Reward claimed successfully, your reference number is ${redeem.referenceNumber}`,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const acceptOrRejectRedeem = async (req, res, next) => {
+  try {
+    const rid = req.body.rid;
+    const command = req.body.command;
+
+    if (command !== "accept" && command !== "reject") {
+      return res.status(400).json({ error: "Invalid command" });
+    }
+
+    const redeem = await Redeem.findById(rid);
+
+    if (!redeem) {
+      return res.status(404).json({ error: "Redeem record not found" });
+    }
+
+    if (redeem.status !== "pending") {
+      return res.status(409).json({ error: "Redeem already processed" });
+    }
+
+    if (command === "reject") {
+      const membership = await Membership.findOneAndUpdate(
+        {
+          customer: redeem.customer,
+          business: redeem.business,
+        },
+        {
+          $inc: { points: redeem.rewardPrice },
+        },
+        { new: true },
+      );
+
+      if (!membership) {
+        return res.status(404).json({ error: "Membership not found" });
+      }
+    }
+
+    redeem.status = command === "accept" ? "completed" : "rejected";
+    await redeem.save();
+
+    return res.status(200).json({
+      message: "Redeem record updated successfully",
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
 module.exports = {
@@ -319,4 +538,9 @@ module.exports = {
   createCashier,
   fireCashier,
   newPurchase,
+  createReward,
+  editReward,
+  deleteReward,
+  claimReward,
+  acceptOrRejectRedeem,
 };

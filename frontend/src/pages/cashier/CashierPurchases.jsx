@@ -74,7 +74,7 @@ export default function CashierPurchases() {
         <div className="cd">
           <h3>Your purchases</h3>
           <Table
-            head={["When", "Customer", "Amount", "Details"]}
+            head={["When", "Customer", "Amount", "Points Given", "Details"]}
             empty="No purchases yet"
             rows={purchases.map((p) => [
               p._id,
@@ -89,6 +89,7 @@ export default function CashierPurchases() {
               }),
               p.customer.name,
               p.amount,
+              p.pointsGiven,
               p.details,
             ])}
           />

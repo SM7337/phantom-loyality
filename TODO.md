@@ -12,8 +12,12 @@
 - Return data of the user - Done
 - Make the dashboard funcitonality - Done
 - Fix rules page - Done
-- Fix the rewards page - Todo
-- Add notifications to dashboard - Todo
 - Setup Cashier and the DB stuff for that - Done
 - Finish cashier dashboard purchase stuff - Done
+- Points redeemed page for business - Done
+- Implement reward system - Done
+- Make redeems and returns affect the point balance - Done
 - Add a loading thing - Todo
+- Add notifications to dashboard - Todo
+- Remove messages table when locked - Todo
+- Fix notifications asap especially reference - Todo

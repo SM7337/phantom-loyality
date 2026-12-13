@@ -21,6 +21,7 @@ import {
   Users,
   X,
   UserCheck,
+  RotateCcw,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 
@@ -33,6 +34,7 @@ const NAV = [
   ["purchases", "Purchases", ShoppingCart],
   ["customers", "Customers", Users],
   ["rewards", "Rewards", Gift],
+  ["redeems", "Redeems", RotateCcw],
   ["rules", "Point rules", SlidersHorizontal],
   ["messages", "Messages", MessageSquare],
   ["billing", "Billing", CreditCard],
@@ -49,7 +51,7 @@ export default function BusinessDashboard() {
   } = useAuth();
   const { userData, refreshUserData, isLoading } = useOutletContext();
 
-  const [selectedBusinessId, setSelectedBusinessId] = useState(0);
+  const [selectedBusinessId, setSelectedBusinessId] = useState(null);
 
   const [open, setOpen] = useState(false); // mobile sidebar
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
@@ -71,7 +73,6 @@ export default function BusinessDashboard() {
 
   const setScope = (value) => {
     setScopeState(value);
-    localStorage.setItem("overviewScope", value);
   };
 
   const addBusiness = async (name) => {
@@ -245,8 +246,10 @@ export default function BusinessDashboard() {
         </Link>
         <div className="me">
           <b>{user.name || user.email}</b>
-          {/* y for free else none */}
-          <span className={`bd`}>PREMIUM</span>
+          {/* add className y for free */}
+          <span className={`bd ${userData.plan === "premium" ? "" : "y"}`}>
+            {userData.plan === "premium" ? "PREMIUM" : "FREE"}
+          </span>
         </div>
       </aside>
 
@@ -264,6 +267,7 @@ export default function BusinessDashboard() {
             selectedBusinessId,
             setSelectedBusinessId,
             fireCashier,
+            refreshUserData,
           }}
         />
       </main>

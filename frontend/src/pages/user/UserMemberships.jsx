@@ -2,12 +2,12 @@ import { useOutletContext } from "react-router";
 import { Badge, Top } from "../business/BusinessPages";
 
 // Businesses this user is registered at as a loyalty customer. Clicking one selects it for the other pages.
-export default function UserBusinesses() {
+export default function UserMemberships() {
   const { memberships, current, select } = useOutletContext();
 
   return (
     <>
-      <Top kicker="Loyalty member" title="Your memberships" />
+      <Top title="Your memberships" />
 
       <div className="cd">
         {/* TODO: show loading and error states once memberships come from your API */}
@@ -16,7 +16,6 @@ export default function UserBusinesses() {
         )}
 
         {memberships.map((b) => {
-          console.log(b.business._id);
           const selected = current?.business._id === b.business._id;
           return (
             <div

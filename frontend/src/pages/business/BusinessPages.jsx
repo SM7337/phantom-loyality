@@ -6,36 +6,7 @@ import { useAuth } from "../../context/useAuth";
 
 /* ---------- shared pieces (also used by Overview, Dashboard and BusinessList) ---------- */
 // eslint-disable-next-line react-refresh/only-export-components
-export const rs = (n) => "Rs. " + n.toLocaleString("en-US");
-
-// The three plans. Keep limits/features here so every page reads the same source.
-// eslint-disable-next-line react-refresh/only-export-components
-export const PLANS = {
-  free: {
-    label: "Free",
-    price: "$0",
-    customers: "50",
-    messaging: false,
-    analytics: false,
-    support: false,
-  },
-  premium: {
-    label: "Premium",
-    price: "$9.99/mo",
-    customers: "1,000",
-    messaging: true,
-    analytics: true,
-    support: false,
-  },
-  enterprise: {
-    label: "Enterprise",
-    price: "Custom",
-    customers: "Unlimited",
-    messaging: true,
-    analytics: true,
-    support: true,
-  },
-};
+export const rs = (n) => n.toLocaleString("en-LK") + " LKR";
 
 export const Top = ({ kicker, title, children }) => (
   <div className="top">
@@ -108,207 +79,10 @@ export const ScopeToggle = () => {
   );
 };
 
-// The selected business comes from the layout. Use current._id in your API calls.
-const usePlan = () => {
-  const plan = useOutletContext().current?.plan;
-  return plan in PLANS ? plan : "free";
-};
-
-/* ---------- Purchases (history only) ---------- */
-
-export function Purchases() {
-  const { userData, current } = useOutletContext();
-
-  const purchases =
-    userData?.businessPurchases.filter(
-      (purchase) => purchase.employer._id === current._id,
-    ) || [];
-
-  return (
-    <>
-      <Top kicker="Business" title="Purchase history" />
-      <div className="cd">
-        <Table
-          head={["When", "Customer", "Amount", "Points"]}
-          rows={purchases.map((p) => [
-            p._id,
-            new Date(p.createdAt).toLocaleString("en-LK", {
-              timeZone: "Asia/Colombo",
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            }),
-            p.customer.name,
-            p.amount,
-            p.details,
-          ])}
-        />
-      </div>
-    </>
-  );
-}
-
-/* ---------- Customers ---------- */
-export function Customers() {
-  const { userData, current } = useOutletContext();
-
-  const plan = usePlan();
-  const [search, setSearch] = useState("");
-
-  const memberships = userData?.membershipBusinesses || [];
-
-  const shown = memberships
-    .filter((c) => String(c.business?._id) === String(current?._id))
-    .filter((c) =>
-      (c.customer.name + c.customer.phone)
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-    );
-
-  console.log(userData);
-
-  const optOut = (id) => {
-    // TODO: await fetch(`/api/customers/${id}/opt-out`, { method: "POST", credentials: "include" })
-    console.log("opt out", id);
-  };
-
-  return (
-    <>
-      <Top kicker="Loyalty accounts" title="Customers">
-        <Badge>
-          {memberships.length} / {PLANS[plan].customers}
-        </Badge>
-      </Top>
-      <div className="cd">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name or phone"
-          aria-label="Search customers"
-        />
-        <Table
-          head={["Customer", "Phone", "Points", ""]}
-          empty="No customers found"
-          rows={shown.map((c) => [
-            c._id,
-            c.customer.name,
-            c.customer.phone,
-            <b>Points here</b>,
-            <button
-              type="button"
-              className="btn s o"
-              onClick={() => optOut(c._id)}
-            >
-              Opt out
-            </button>,
-          ])}
-        />
-      </div>
-    </>
-  );
-}
-
-/* ---------- Rewards (create and edit) ---------- */
-// TODO: GET the rewards of the selected business
-const SAMPLE_REWARDS = [
-  { id: 1, name: "Free coffee", points: 100, status: "active" },
-  { id: 2, name: "Rs. 250 discount", points: 250, status: "active" },
-  { id: 3, name: "Free lunch", points: 500, status: "active" },
-];
-const BLANK = { id: null, name: "", points: "" };
-
-export function Rewards() {
-  const [rewards, setRewards] = useState(SAMPLE_REWARDS);
-  const [form, setForm] = useState(BLANK);
-
-  const save = (e) => {
-    e.preventDefault();
-    // TODO: POST (new) or PUT (when form.id is set) to your API, then use the saved reward it returns.
-    // The two lines below only update the screen.
-    const reward = {
-      ...form,
-      points: Number(form.points),
-      id: form.id ?? Date.now(),
-      status: form.status ?? "active",
-    };
-    setRewards(
-      form.id
-        ? rewards.map((r) => (r.id === form.id ? reward : r))
-        : [...rewards, reward],
-    );
-    setForm(BLANK);
-  };
-
-  return (
-    <>
-      <Top kicker="Catalogue" title="Rewards" />
-      <div className="g g2">
-        <div className="cd">
-          <Table
-            head={["Reward", "Points", "Status", ""]}
-            rows={rewards.map((r) => [
-              r.id,
-              r.name,
-              r.points,
-              <Badge tone={r.status === "active" ? "" : "r"}>{r.status}</Badge>,
-              <button
-                type="button"
-                className="btn s o"
-                onClick={() => setForm(r)}
-              >
-                Edit
-              </button>,
-            ])}
-          />
-        </div>
-        <form className="cd" onSubmit={save}>
-          <h3>{form.id ? "Edit reward" : "New reward"}</h3>
-          <label htmlFor="rn">Name</label>
-          <input
-            id="rn"
-            required
-            minLength={2}
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-          <label htmlFor="rp">Points required</label>
-          <input
-            id="rp"
-            required
-            type="number"
-            min="1"
-            step="1"
-            value={form.points}
-            onChange={(e) => setForm({ ...form, points: e.target.value })}
-          />
-          <div className="row">
-            <button className="btn">
-              {form.id ? "Save changes" : "Create reward"}
-            </button>
-            {form.id && (
-              <button
-                type="button"
-                className="btn o"
-                onClick={() => setForm(BLANK)}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
-      </div>
-    </>
-  );
-}
-
 /* ---------- Point rules ---------- */
 export function Rules() {
   const { updatePph } = useAuth();
-  const { current } = useOutletContext();
+  const { current, refreshUserData } = useOutletContext();
 
   const [pph, setPph] = useState(current.pph);
   const valid = Number(pph) > 0;
@@ -316,6 +90,7 @@ export function Rules() {
   const save = (e) => {
     e.preventDefault();
     updatePph(current._id, pph);
+    refreshUserData();
   };
 
   return (
@@ -380,7 +155,7 @@ const SAMPLE_MESSAGES = [
 
 export function Messages() {
   const navigate = useNavigate();
-  const free = !PLANS[usePlan()].messaging;
+  const free = "free";
 
   const retry = (id) => {
     // TODO: ask your API to resend this message
@@ -453,80 +228,6 @@ export function Messages() {
           A provider acceptance response is not proof of delivery, so status is
           tracked separately.
         </p>
-      </div>
-    </>
-  );
-}
-
-/* ---------- Billing ---------- */
-// TODO: GET the subscription and payments of the selected business
-const SAMPLE_SUBSCRIPTION = { status: "active", periodEnd: "04 Jan" };
-const SAMPLE_PAYMENTS = [{ id: "ord_sbx_1a90", amount: 9.99, status: "paid" }];
-
-export function Billing() {
-  const plan = usePlan();
-
-  const choosePlan = (target) => {
-    // TODO: not premium: ask your API for a Polar checkout URL and redirect to it
-    // TODO: premium: ask your API to cancel the subscription
-    console.log("change plan", plan, "->", target);
-  };
-
-  const buttonLabel = (key) => {
-    if (key === plan)
-      return plan === "free" ? "Current plan" : "Cancel subscription";
-    if (key === "enterprise") return "Contact sales";
-    return key === "free" ? "Downgrade" : "Upgrade with Polar checkout";
-  };
-
-  return (
-    <>
-      <Top kicker="Polar sandbox" title="Billing">
-        <Badge tone={plan === "free" ? "y" : ""}>{PLANS[plan].label}</Badge>
-      </Top>
-      <div className="g g3">
-        {Object.entries(PLANS).map(([key, p]) => (
-          <div className={`cd ${key === plan ? "cur" : ""}`} key={key}>
-            <h3>
-              {p.label} · {p.price}
-            </h3>
-            <p className="mut">
-              {key === plan
-                ? plan === "free"
-                  ? "Your current plan"
-                  : `Status: ${SAMPLE_SUBSCRIPTION.status} · period ends ${SAMPLE_SUBSCRIPTION.periodEnd}`
-                : " "}
-            </p>
-            <ul className="fl">
-              <li>{p.customers} customers</li>
-              <li className={p.messaging ? "" : "no"}>
-                WhatsApp / SMS messaging
-              </li>
-              <li className={p.analytics ? "" : "no"}>Advanced analytics</li>
-              <li className={p.support ? "" : "no"}>Priority support</li>
-            </ul>
-            <button
-              type="button"
-              className={`btn ${key === plan ? "o" : ""}`}
-              disabled={key === "free" && plan === "free"}
-              onClick={() => choosePlan(key)}
-            >
-              {buttonLabel(key)}
-            </button>
-          </div>
-        ))}
-      </div>
-      <div className="cd">
-        <h3>Payment history</h3>
-        <Table
-          head={["Order", "Amount", "Status"]}
-          rows={SAMPLE_PAYMENTS.map((p) => [
-            p.id,
-            p.id,
-            "$" + p.amount,
-            <Badge>{p.status}</Badge>,
-          ])}
-        />
       </div>
     </>
   );
