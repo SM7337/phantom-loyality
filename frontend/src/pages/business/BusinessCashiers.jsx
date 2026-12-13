@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import { Plus } from "lucide-react";
 import { Table, Top } from "./BusinessPages";
+import { useNotifications } from "../../context/useNotifications";
 
 export default function BusinessCashiers() {
+  const { notify } = useNotifications();
   const { current, userData, addCashier, fireCashier } = useOutletContext();
   const [username, setUsername] = useState("");
   const [firing, setFiring] = useState(null); // id waiting for confirmation
@@ -42,6 +44,7 @@ export default function BusinessCashiers() {
       return;
     }
     const result = await addCashier(name);
+    notify(result.message);
     if (result.success === false) {
       setMessage(result.message);
     } else {
@@ -51,7 +54,8 @@ export default function BusinessCashiers() {
   };
 
   const fire = async (id) => {
-    await fireCashier(id);
+    const result = await fireCashier(id);
+    notify(result.message);
     setFiring(null);
   };
 
@@ -77,7 +81,7 @@ export default function BusinessCashiers() {
                 minute: "2-digit",
                 hour12: false,
               }),
-              firing === c.id ? (
+              firing === c._id ? (
                 <span className="row" style={{ flexWrap: "nowrap" }}>
                   <button
                     type="button"
@@ -98,7 +102,7 @@ export default function BusinessCashiers() {
                 <button
                   type="button"
                   className="btn s o"
-                  onClick={() => setFiring(c.id)}
+                  onClick={() => setFiring(c._id)}
                 >
                   Fire
                 </button>

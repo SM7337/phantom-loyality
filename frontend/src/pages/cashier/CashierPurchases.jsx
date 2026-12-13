@@ -2,34 +2,12 @@ import { useState } from "react";
 import { useOutletContext } from "react-router";
 import { Table, Top, rs } from "../business/BusinessPages";
 import { NoEmployer } from "./CashierShared";
+import { useNotifications } from "../../context/useNotifications";
 
-// TODO: GET the purchases this cashier made for the selected business (current._id)
-const SAMPLE_PURCHASES = [
-  {
-    id: 1,
-    when: "11 Dec 10:24",
-    customer: "nimali",
-    amount: 5000,
-    details: "2 coffees, 1 cake",
-  },
-  {
-    id: 2,
-    when: "10 Dec 17:05",
-    customer: "kasun",
-    amount: 3250,
-    details: "Lunch combo",
-  },
-  {
-    id: 3,
-    when: "09 Dec 12:41",
-    customer: "ayesha",
-    amount: 8100,
-    details: "Family order",
-  },
-];
 const BLANK = { username: "", price: "", details: "" };
 
 export default function CashierPurchases() {
+  const { notify } = useNotifications();
   const { userData, current, recordPurchase } = useOutletContext();
   const [form, setForm] = useState(BLANK);
   const [message, setMessage] = useState("");
@@ -58,6 +36,7 @@ export default function CashierPurchases() {
     const eid = current._id;
 
     const result = await recordPurchase({ cun, amount, details, eid });
+    notify(result.message);
 
     if (result.success === true) {
       setMessage("");
@@ -88,7 +67,7 @@ export default function CashierPurchases() {
                 hour12: false,
               }),
               p.customer.name,
-              p.amount,
+              rs(p.amount),
               p.pointsGiven,
               p.details,
             ])}

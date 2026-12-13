@@ -359,7 +359,7 @@ const newPurchase = async (req, res, next) => {
     );
 
     return res.status(200).json({
-      message: "Purchase successfully",
+      message: "Purchase successfull",
     });
   } catch (err) {
     next(err);

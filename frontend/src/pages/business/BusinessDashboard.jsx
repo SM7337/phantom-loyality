@@ -24,6 +24,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useNotifications } from "../../context/useNotifications";
 
 import { WORKSPACES } from "../Workspaces";
 
@@ -41,6 +42,7 @@ const NAV = [
 ];
 
 export default function BusinessDashboard() {
+  const { notify } = useNotifications();
   const {
     user,
     logout,
@@ -79,6 +81,8 @@ export default function BusinessDashboard() {
     try {
       const result = await newBusiness(name);
 
+      notify(result.message);
+
       await refreshUserData();
 
       return result;
@@ -91,6 +95,8 @@ export default function BusinessDashboard() {
   const renameBusiness = async (id, name) => {
     try {
       const result = await updateBusinessName(id, name);
+
+      notify(result.message);
 
       await refreshUserData();
 

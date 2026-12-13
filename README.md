@@ -54,3 +54,5 @@
 - Redeems and returns needs to affect point balance.
 - The reward system is also done.
 - Gonna start working on notifications.
+- Notifications are done too, ChatGPT made it very easy and it only took me few minutes to do it.
+- Next is overview of the business dashboard especially graphs and shit.

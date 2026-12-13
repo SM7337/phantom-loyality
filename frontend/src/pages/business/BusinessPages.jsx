@@ -79,51 +79,6 @@ export const ScopeToggle = () => {
   );
 };
 
-/* ---------- Point rules ---------- */
-export function Rules() {
-  const { updatePph } = useAuth();
-  const { current, refreshUserData } = useOutletContext();
-
-  const [pph, setPph] = useState(current.pph);
-  const valid = Number(pph) > 0;
-
-  const save = (e) => {
-    e.preventDefault();
-    updatePph(current._id, pph);
-    refreshUserData();
-  };
-
-  return (
-    <>
-      <Top kicker="Business settings" title="Point rules" />
-      <form className="cd" style={{ maxWidth: 580 }} onSubmit={save}>
-        <h3>Earn rule</h3>
-        <div className="row">
-          <div>
-            <label htmlFor="pph">Points per 100 LKR</label>
-            <input
-              id="pph"
-              type="number"
-              min="1"
-              step="1"
-              required
-              value={pph}
-              onChange={(e) => setPph(e.target.value)}
-            />
-          </div>
-        </div>
-        <div className="calc">
-          <span>A 7000 LKR purchase earns</span>
-          <b>{valid ? (7000 / 100) * pph + " PTS" : "Invalid"}</b>
-        </div>
-        <button className="btn" onClick={save}>
-          Save rule
-        </button>
-      </form>
-    </>
-  );
-}
-
 /* ---------- Messages ---------- */
 // TODO: GET the message log of the selected business
 const SAMPLE_MESSAGES = [

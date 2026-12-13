@@ -17,7 +17,8 @@
 - Points redeemed page for business - Done
 - Implement reward system - Done
 - Make redeems and returns affect the point balance - Done
-- Add a loading thing - Todo
-- Add notifications to dashboard - Todo
+- Add notifications to dashboard - Done
+- Fix notifications asap especially reference - Done
 - Remove messages table when locked - Todo
-- Fix notifications asap especially reference - Todo
+- Add a loading thing - Todo
+- Business overview functionality - Todo

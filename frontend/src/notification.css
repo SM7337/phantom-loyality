@@ -1,0 +1,20 @@
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 140px);
+  padding: 14px 24px;
+  border-radius: 99px;
+  background: #d4ff00;
+  color: #06130b;
+  font-weight: 600;
+  font-size: 14px;
+  transition: 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  z-index: 150;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.app-toast.show {
+  transform: translate(-50%, 0);
+}

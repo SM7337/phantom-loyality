@@ -3,8 +3,10 @@ import { useOutletContext } from "react-router";
 import { Badge, Table, Top } from "../business/BusinessPages";
 import { NoEmployer } from "./CashierShared";
 import { useAuth } from "../../context/useAuth";
+import { useNotifications } from "../../context/useNotifications";
 
 export default function CashierRedeems() {
+  const { notify } = useNotifications();
   const { acceptOrRejectRedeem } = useAuth();
   const { userData, current, refreshUserData } = useOutletContext();
   const [search, setSearch] = useState("");
@@ -29,12 +31,14 @@ export default function CashierRedeems() {
   );
 
   const accept = async (id) => {
-    await acceptOrRejectRedeem({ rid: id, command: "accept" });
+    const result = await acceptOrRejectRedeem({ rid: id, command: "accept" });
+    notify(result.message);
     await refreshUserData();
   };
 
   const reject = async (id) => {
-    await acceptOrRejectRedeem({ rid: id, command: "reject" });
+    const result = await acceptOrRejectRedeem({ rid: id, command: "reject" });
+    notify(result.message);
     await refreshUserData();
   };
 

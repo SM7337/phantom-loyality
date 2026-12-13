@@ -48,7 +48,7 @@ export default function UserDashboard() {
     memberships[0] ??
     null;
 
-  const [scope, setScopeState] = useState("all"); // "current" | "all"
+  const [scope, setScopeState] = useState("current"); // "current" | "all"
 
   const select = (id) => {
     setSelectedBusinessId(id);

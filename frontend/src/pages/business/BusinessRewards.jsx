@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Top, Table } from "./BusinessPages";
 import { useAuth } from "../../context/useAuth";
 import { useOutletContext } from "react-router";
+import { useNotifications } from "../../context/useNotifications";
 
 const BLANK = { id: null, name: "", price: "" };
 
 export default function Rewards() {
+  const { notify } = useNotifications();
   const { createReward, editReward, deleteReward } = useAuth();
   const { userData, current, refreshUserData } = useOutletContext();
   const [form, setForm] = useState(BLANK);
@@ -25,6 +27,8 @@ export default function Rewards() {
         price: form.price,
       });
 
+      notify(result.message);
+
       await refreshUserData();
 
       return { success: true, message: result.message };
@@ -37,7 +41,7 @@ export default function Rewards() {
   const update = async (e) => {
     e.preventDefault();
 
-    const result = updateFr();
+    const result = await updateFr();
 
     if (result.success === true) {
       setForm(BLANK);
@@ -51,6 +55,8 @@ export default function Rewards() {
         name: form.name,
         price: form.price,
       });
+
+      notify(result.message);
 
       await refreshUserData();
 
@@ -68,7 +74,6 @@ export default function Rewards() {
 
     if (result.success === true) {
       setForm(BLANK);
-      refreshUserData();
     }
   };
 
@@ -77,6 +82,8 @@ export default function Rewards() {
       const result = await deleteReward(rid);
 
       await refreshUserData();
+
+      notify(result.message);
 
       return { success: true, message: result.message };
     } catch (error) {

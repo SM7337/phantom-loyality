@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AuthContext } from "../context/authContext"; // adjust to your folder
+import { useNotifications } from "../context/useNotifications";
 
 const fmt = (n) => n.toLocaleString("en-US");
 const clamp = (n) => Math.min(Math.max(n, 0), 1);
@@ -384,6 +385,7 @@ function AuthModal({ mode, setMode, say }) {
 
 export default function Home() {
   const { user, loading, logout } = useContext(AuthContext);
+  const { notify } = useNotifications();
   const navigate = useNavigate();
   const userName = user?.name || user?.email || "";
 
@@ -392,8 +394,6 @@ export default function Home() {
   const [shop, setShop] = useState(0);
   const [bal, setBal] = useState(SHOPS.map((s) => s[2]));
   const [amt, setAmt] = useState("5000");
-  const [toast, setToast] = useState({ msg: "", n: 0 });
-  const [show, setShow] = useState(false);
   const [shake, setShake] = useState("");
   const [auth, setAuth] = useState(null); // null | 'in' | 'up'
 
@@ -405,7 +405,7 @@ export default function Home() {
   const shownBal = useCount(points, 600);
   const heroPts = useCount(load >= 100 ? 737 : 0, 1800);
 
-  const say = (msg) => setToast((t) => ({ msg, n: t.n + 1 }));
+  const say = notify;
   const wobble = (key) => {
     setShake(key);
     setTimeout(() => setShake(""), 400);
@@ -437,18 +437,6 @@ export default function Home() {
       say("Sign out failed. Try again");
     }
   };
-
-  useEffect(() => {
-    if (!toast.n) return;
-
-    const showId = setTimeout(() => setShow(true), 0);
-    const hideId = setTimeout(() => setShow(false), 2800);
-
-    return () => {
-      clearTimeout(showId);
-      clearTimeout(hideId);
-    };
-  }, [toast.n]);
 
   // no page scrolling while the loader or popup is open
   useEffect(() => {
@@ -856,7 +844,6 @@ export default function Home() {
       </footer>
 
       <AuthModal mode={auth} setMode={setAuth} say={say} />
-      <div className={`toast ${show ? "show" : ""}`}>{toast.msg}</div>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import BusinessPurchases from "./pages/business/BusinessPurchases";
 import BusinessRewards from "./pages/business/BusinessRewards";
 import BusinessBilling from "./pages/business/BusinessBilling";
 import BusinessRedeems from "./pages/business/BusinessRedeems";
+import BusinessRules from "./pages/business/BusinessRules";
 
 import CashierDashboard from "./pages/cashier/CashierDashboard";
 import CashierEmployers from "./pages/cashier/CashierEmployers";
@@ -28,7 +29,7 @@ import UserPurchases from "./pages/user/UserPurchases";
 import UserRedeems from "./pages/user/UserRedeems";
 import UserRewards from "./pages/user/UserRewards";
 
-import { Rules, Messages } from "./pages/business/BusinessPages";
+import { Messages } from "./pages/business/BusinessPages";
 
 const router = createBrowserRouter([
   {
@@ -65,7 +66,7 @@ const router = createBrowserRouter([
               { path: "customers", element: <BusinessCustomers /> },
               { path: "rewards", element: <BusinessRewards /> },
               { path: "redeems", element: <BusinessRedeems /> },
-              { path: "rules", element: <Rules /> },
+              { path: "rules", element: <BusinessRules /> },
               { path: "messages", element: <Messages /> },
               { path: "billing", element: <BusinessBilling /> },
             ],

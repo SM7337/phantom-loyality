@@ -3,8 +3,10 @@ import { useOutletContext } from "react-router";
 import { Badge, Table, Top } from "../business/BusinessPages";
 import { NoBusiness } from "./UserShared";
 import { useAuth } from "../../context/useAuth";
+import { useNotifications } from "../../context/useNotifications";
 
 export default function UserRewards() {
+  const { notify } = useNotifications();
   const { claimReward } = useAuth();
   const { userData, current, refreshUserData } = useOutletContext();
 
@@ -31,12 +33,13 @@ export default function UserRewards() {
       setClaiming(true);
 
       const result = await claimReward(rid);
+      notify(result.message);
 
       setNotice(result.message);
       setConfirming(null);
 
       // Refresh data in the background
-      refreshUserData();
+      await refreshUserData();
     } catch (error) {
       console.error("Failed to claim reward:", error);
       setNotice(error.message);

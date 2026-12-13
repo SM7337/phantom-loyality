@@ -73,7 +73,7 @@ export default function UserOverview() {
         kicker={
           scope === "all"
             ? "All businesses"
-            : (current?.businessName ?? "Loyalty member")
+            : (current?.business.businessName ?? "Loyalty member")
         }
         title="Overview"
       >
