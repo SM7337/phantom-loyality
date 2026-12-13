@@ -19,6 +19,7 @@
 - Make redeems and returns affect the point balance - Done
 - Add notifications to dashboard - Done
 - Fix notifications asap especially reference - Done
+- Business overview functionality - Done
+- Update customer overview - Todo
 - Remove messages table when locked - Todo
 - Add a loading thing - Todo
-- Business overview functionality - Todo

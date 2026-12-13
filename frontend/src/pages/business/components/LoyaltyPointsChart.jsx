@@ -9,18 +9,10 @@ import {
   Legend,
 } from "recharts";
 
-// TODO: replace with points issued/redeemed per week from your API
-const data = [
-  { week: "Week 1", issued: 4200, redeemed: 1200 },
-  { week: "Week 2", issued: 5100, redeemed: 1800 },
-  { week: "Week 3", issued: 4800, redeemed: 2100 },
-  { week: "Week 4", issued: 6200, redeemed: 2500 },
-];
-
 const ISSUED = "var(--hl)";
 const REDEEMED = "#d9a400";
 
-export default function LoyaltyPointsChart() {
+export default function LoyaltyPointsChart({ data }) {
   return (
     <div className="cd">
       <h3>Loyalty points overview</h3>
@@ -32,7 +24,7 @@ export default function LoyaltyPointsChart() {
             <CartesianGrid stroke="var(--bd)" vertical={false} />
 
             <XAxis
-              dataKey="week"
+              dataKey="day"
               stroke="var(--mut)"
               axisLine={false}
               tickLine={false}

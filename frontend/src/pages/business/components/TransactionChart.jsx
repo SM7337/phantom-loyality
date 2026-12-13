@@ -1,3 +1,4 @@
+import { useOutletContext } from "react-router";
 import {
   ResponsiveContainer,
   BarChart,
@@ -8,18 +9,7 @@ import {
   Tooltip,
 } from "recharts";
 
-// TODO: replace with transactions per day from your API
-const data = [
-  { day: "Mon", transactions: 32 },
-  { day: "Tue", transactions: 45 },
-  { day: "Wed", transactions: 38 },
-  { day: "Thu", transactions: 58 },
-  { day: "Fri", transactions: 72 },
-  { day: "Sat", transactions: 95 },
-  { day: "Sun", transactions: 66 },
-];
-
-export default function TransactionChart() {
+export default function TransactionChart({ data }) {
   return (
     <div className="cd">
       <h3>Transaction activity</h3>

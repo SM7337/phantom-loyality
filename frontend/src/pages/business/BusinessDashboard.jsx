@@ -59,9 +59,7 @@ export default function BusinessDashboard() {
   const [hover, setHover] = useState(null); // workspace switcher hover/focus
   const { pathname } = useLocation();
 
-  const [scope, setScopeState] = useState(
-    () => localStorage.getItem("overviewScope") ?? "current",
-  ); // "current" | "all"
+  const [scope, setScopeState] = useState("current"); // "current" | "all"
 
   // close the mobile sidebar after changing page, or with Escape
   useEffect(() => {
@@ -151,6 +149,13 @@ export default function BusinessDashboard() {
       return { success: false, message: error.message };
     }
   };
+
+  const scopeIds =
+    scope === "all"
+      ? userData.businesses.map((business) => business._id)
+      : current
+        ? [current._id]
+        : [];
 
   const logo = (
     <div className="lg">
@@ -274,6 +279,7 @@ export default function BusinessDashboard() {
             setSelectedBusinessId,
             fireCashier,
             refreshUserData,
+            scopeIds,
           }}
         />
       </main>
