@@ -6,6 +6,15 @@ const { requireAuth } = require("../middleware/auth.js");
 
 router.use(requireAuth); // checkout and cancel are for logged-in users only
 
+// Polar rejects emails whose domain doesn't accept mail (example.com and friends),
+// so only prefill the checkout email when it looks real. Otherwise the customer types it on Polar's page.
+const FAKE_EMAIL_DOMAIN =
+  /(^|\.)(example\.(com|org|net)|test|invalid|localhost|local)$/i;
+const canPrefillEmail = (email) => {
+  const domain = String(email || "").split("@")[1];
+  return Boolean(domain) && !FAKE_EMAIL_DOMAIN.test(domain);
+};
+
 // Lightweight read of the user's plan. The Billing page polls this after checkout.
 router.get("/status", async (req, res) => {
   try {
@@ -94,7 +103,7 @@ router.post("/checkout", async (req, res) => {
       products: [process.env.POLAR_PRODUCT_ID],
       success_url: successUrl,
       return_url: returnUrl.toString(),
-      customer_email: user.email,
+      ...(canPrefillEmail(user.email) && { customer_email: user.email }),
       // The webhook uses this to know which user paid
       metadata: { userId: String(user._id) },
     });

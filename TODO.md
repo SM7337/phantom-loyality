@@ -20,6 +20,7 @@
 - Add notifications to dashboard - Done
 - Fix notifications asap especially reference - Done
 - Business overview functionality - Done
+- Business overview cards - Done
 - Update customer overview - Todo
 - Remove messages table when locked - Todo
 - Add a loading thing - Todo
