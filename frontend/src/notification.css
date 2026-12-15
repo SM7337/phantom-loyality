@@ -5,8 +5,8 @@
   transform: translate(-50%, 140px);
   padding: 14px 24px;
   border-radius: 99px;
-  background: #d4ff00;
-  color: #06130b;
+  background: var(--lime);
+  color: var(--ink);
   font-weight: 600;
   font-size: 14px;
   transition: 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);

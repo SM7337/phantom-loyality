@@ -72,3 +72,5 @@
 - No text in these - User dashboard membership spent, cashier dashboard employer contact. Fixed it.
 - No premium plan limits though.
 - There maybe some bugs, not that common. I'm gonna test some themes stuff now.
+- Added AI Usage, themes page is an idea I have.
+- Gonna look into the deliverable stuff tomorrow.

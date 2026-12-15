@@ -1,19 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap");
-/* Everything is scoped to #site so it cannot leak into your Tailwind pages */
+/* Landing page layout. Everything is scoped to #site so it cannot leak into your Tailwind pages.
+   All colours, fonts and light/dark modes come from theme.css (load it first). */
 #site {
-  --bg: #050c07;
-  --bg2: #0a2e1c;
-  --fg: #eef3df;
-  --mut: #8fa593;
-  --hl: #d4ff00;
-  --bd: rgba(238, 243, 223, 0.16);
-  --card: rgba(238, 243, 223, 0.05);
-  --nav: rgba(5, 12, 7, 0.65);
-  --lime: #d4ff00;
-  --ink: #06130b;
-  --cream: #eef3df;
-  --cd: rgba(238, 243, 223, 0.05);
-  --bad: #ff6b6b;
   min-height: 100vh;
   overflow-x: clip;
   background: var(--bg);
@@ -22,44 +9,6 @@
     16px/1.6 Inter,
     system-ui,
     sans-serif;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) #site {
-    --bg: #eef3df;
-    --bg2: #d6e5b4;
-    --fg: #0a2e1c;
-    --mut: #4b6652;
-    --hl: #2f6b00;
-    --bd: rgba(10, 46, 28, 0.2);
-    --card: rgba(10, 46, 28, 0.06);
-    --nav: rgba(238, 243, 223, 0.7);
-    --cd: rgba(10, 46, 28, 0.06);
-    --bad: #c62828;
-  }
-}
-:root[data-theme="light"] #site {
-  --bg: #eef3df;
-  --bg2: #d6e5b4;
-  --fg: #0a2e1c;
-  --mut: #4b6652;
-  --hl: #2f6b00;
-  --bd: rgba(10, 46, 28, 0.2);
-  --card: rgba(10, 46, 28, 0.06);
-  --nav: rgba(238, 243, 223, 0.7);
-  --cd: rgba(10, 46, 28, 0.06);
-  --bad: #c62828;
-}
-:root[data-theme="dark"] #site {
-  --bg: #050c07;
-  --bg2: #0a2e1c;
-  --fg: #eef3df;
-  --mut: #8fa593;
-  --hl: #d4ff00;
-  --bd: rgba(238, 243, 223, 0.16);
-  --card: rgba(238, 243, 223, 0.05);
-  --nav: rgba(5, 12, 7, 0.65);
-  --cd: rgba(238, 243, 223, 0.05);
-  --bad: #ff6b6b;
 }
 html:has(#site) {
   scroll-behavior: smooth;
@@ -292,11 +241,11 @@ html:has(#site) {
   width: min(340px, 70vw);
   aspect-ratio: 1.6;
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--lime), #7be20a);
+  background: linear-gradient(135deg, var(--lime), var(--lime2));
   color: var(--ink);
   padding: 22px;
   transform: rotate(8deg);
-  box-shadow: 0 40px 80px -30px #000;
+  box-shadow: 0 40px 80px -30px #000; /* neutral black shadow, intentionally not themed */
   z-index: 1;
   transition: transform 0.2s;
   overflow: hidden;
@@ -507,7 +456,7 @@ html:has(#site) {
 }
 #site .pn label,
 #site .pn small {
-  color: #8fa593;
+  color: var(--on-ink-mut);
   font-size: 13px;
 }
 #site .tabs {
@@ -519,7 +468,7 @@ html:has(#site) {
 #site .tab {
   padding: 9px 16px;
   border-radius: 99px;
-  border: 1px solid rgba(238, 243, 223, 0.25);
+  border: 1px solid color-mix(in srgb, var(--cream) 25%, transparent);
   background: none;
   color: var(--cream);
   cursor: pointer;
@@ -536,7 +485,7 @@ html:has(#site) {
   margin: 6px 0 16px;
   padding: 12px 18px;
   border-radius: 16px;
-  border: 1.5px solid rgba(238, 243, 223, 0.25);
+  border: 1.5px solid color-mix(in srgb, var(--cream) 25%, transparent);
   background: transparent;
   color: var(--cream);
   font: 400 40px Anton;
@@ -551,10 +500,10 @@ html:has(#site) {
   align-items: center;
   padding: 16px 18px;
   border-radius: 16px;
-  background: rgba(212, 255, 0, 0.1);
+  background: var(--lime-10);
   margin-bottom: 16px;
   font-size: 14px;
-  color: #8fa593;
+  color: var(--on-ink-mut);
 }
 #site .calc b {
   font: 400 38px Anton;
@@ -566,7 +515,7 @@ html:has(#site) {
 }
 #site .bar {
   height: 8px;
-  background: rgba(238, 243, 223, 0.12);
+  background: color-mix(in srgb, var(--cream) 12%, transparent);
   border-radius: 9px;
   margin: 20px 0 6px;
   overflow: hidden;
@@ -583,13 +532,13 @@ html:has(#site) {
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border: 1px solid rgba(238, 243, 223, 0.15);
+  border: 1px solid color-mix(in srgb, var(--cream) 15%, transparent);
   border-radius: 18px;
   margin-top: 12px;
   transition: 0.25s;
 }
 #site .rw:hover {
-  background: rgba(212, 255, 0, 0.08);
+  background: var(--lime-08);
   border-color: var(--lime);
   transform: translateX(6px);
 }
@@ -611,7 +560,7 @@ html:has(#site) {
   width: 26px;
   height: 26px;
   fill: none;
-  stroke: #06130b;
+  stroke: var(--ink);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -736,8 +685,13 @@ html:has(#site) {
 #site pre {
   padding: 16px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.4);
-  color: #d4ff00;
+  background: rgba(
+    0,
+    0,
+    0,
+    0.4
+  ); /* neutral black code well, intentionally not themed */
+  color: var(--lime);
   font:
     12.5px/1.6 ui-monospace,
     Menlo,
@@ -796,7 +750,7 @@ html:has(#site) {
   font-size: 15px;
 }
 #site .pc.hot li {
-  border-color: rgba(6, 19, 11, 0.2);
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 #site .pc li.x {
   opacity: 0.4;
@@ -992,7 +946,12 @@ html:has(#site) {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(
+    0,
+    0,
+    0,
+    0.65
+  ); /* neutral black scrim, intentionally not themed */
   backdrop-filter: blur(10px);
   opacity: 0;
   pointer-events: none;
@@ -1043,7 +1002,7 @@ html:has(#site) {
   bottom: -40px;
   font: 400 250px/1 Anton;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(6, 19, 11, 0.35);
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--ink) 35%, transparent);
   animation: rot 30s linear infinite;
   pointer-events: none;
 }
@@ -1137,13 +1096,13 @@ html:has(#site) {
 }
 #site .fd input:focus {
   border-color: var(--lime);
-  box-shadow: 0 0 0 4px rgba(212, 255, 0, 0.18);
+  box-shadow: 0 0 0 4px var(--lime-16);
 }
 #site .fd.er input {
-  border-color: #ff5a5a;
+  border-color: var(--bad);
 }
 #site .fd small {
-  color: #ff7a7a;
+  color: var(--bad);
   font-size: 12px;
   display: none;
   margin-top: 4px;
@@ -1194,7 +1153,7 @@ html:has(#site) {
 }
 #site .rl button.on {
   border-color: var(--lime);
-  background: rgba(212, 255, 0, 0.16);
+  background: var(--lime-16);
   font-weight: 600;
 }
 #site .rl button {

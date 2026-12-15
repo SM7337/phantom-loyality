@@ -1,16 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap");
-/* Mockup dashboard theme. Everything is scoped to #dash. */
+/* Dashboard layout. Everything is scoped to #dash.
+   All colours, fonts and light/dark modes come from theme.css (load it first). */
 #dash {
-  --bg: #050c07;
-  --bg2: #0a2e1c;
-  --fg: #eef3df;
-  --mut: #8fa593;
-  --hl: #d4ff00;
-  --bd: rgba(238, 243, 223, 0.16);
-  --cd: rgba(238, 243, 223, 0.05);
-  --bad: #ff6b6b;
-  --lime: #d4ff00;
-  --ink: #06130b;
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
   align-content: start;
@@ -21,28 +11,6 @@
     16px/1.6 Inter,
     system-ui,
     sans-serif;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) #dash {
-    --bg: #eef3df;
-    --bg2: #d6e5b4;
-    --fg: #0a2e1c;
-    --mut: #4b6652;
-    --hl: #2f6b00;
-    --bd: rgba(10, 46, 28, 0.2);
-    --cd: rgba(10, 46, 28, 0.06);
-    --bad: #c62828;
-  }
-}
-:root[data-theme="light"] #dash {
-  --bg: #eef3df;
-  --bg2: #d6e5b4;
-  --fg: #0a2e1c;
-  --mut: #4b6652;
-  --hl: #2f6b00;
-  --bd: rgba(10, 46, 28, 0.2);
-  --cd: rgba(10, 46, 28, 0.06);
-  --bad: #c62828;
 }
 #dash h1,
 #dash h2,
@@ -227,17 +195,17 @@
   border-radius: 99px;
   font-size: 12px;
   font-weight: 600;
-  background: rgba(212, 255, 0, 0.16);
+  background: var(--lime-16);
   color: var(--hl);
   white-space: nowrap;
 }
 #dash .bd.r {
-  background: rgba(255, 107, 107, 0.16);
+  background: var(--bad-soft);
   color: var(--bad);
 }
 #dash .bd.y {
-  background: rgba(255, 200, 60, 0.16);
-  color: #d9a400;
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 #dash .btn {
   display: inline-flex;
@@ -299,7 +267,7 @@
 }
 #dash input:focus {
   border-color: var(--lime);
-  box-shadow: 0 0 0 4px rgba(212, 255, 0, 0.15);
+  box-shadow: 0 0 0 4px var(--lime-16);
 }
 #dash .calc {
   display: flex;
@@ -308,7 +276,7 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(212, 255, 0, 0.1);
+  background: var(--lime-10);
   margin-bottom: 16px;
   font-size: 14px;
   color: var(--mut);
@@ -466,7 +434,12 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(
+      0,
+      0,
+      0,
+      0.6
+    ); /* neutral black scrim, intentionally not themed */
     border: 0;
   }
   #dash .g2,
@@ -595,97 +568,7 @@
 /* selected business in the list */
 #dash .item.sel {
   border-color: var(--lime);
-  background: rgba(212, 255, 0, 0.1);
-}
-#dash .btn.ic {
-  padding: 8px;
-}
-
-/* animated workspace switcher */
-#dash .ws {
-  position: relative;
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 4px;
-  margin-bottom: 6px;
-  border: 1px solid var(--bd);
-  border-radius: 99px;
-  background: var(--cd);
-}
-#dash .ws-i {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 3);
-  border-radius: 99px;
-  background: var(--lime);
-  box-shadow: 0 6px 20px -8px var(--lime);
-  transition: transform 0.4s cubic-bezier(0.5, 1.5, 0.5, 1);
-}
-#dash .ws a {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 8px 0;
-  font: 600 12px Inter;
-  color: var(--mut);
-  text-decoration: none;
-  border-radius: 99px;
-  transition: color 0.25s;
-}
-#dash .ws a.on {
-  color: var(--ink);
-}
-
-/* overview scope toggle */
-#dash .seg {
-  display: inline-flex;
-  padding: 4px;
-  border: 1px solid var(--bd);
-  border-radius: 99px;
-  background: var(--cd);
-}
-#dash .seg button {
-  border: 0;
-  background: none;
-  color: var(--mut);
-  font: 600 12px Inter;
-  padding: 8px 16px;
-  border-radius: 99px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: 0.25s;
-}
-#dash .seg button.on {
-  background: var(--lime);
-  color: var(--ink);
-}
-
-/* three plan cards */
-#dash .g3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-#dash .cd.cur {
-  border-color: var(--lime);
-}
-#dash .btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-  transform: none;
-  box-shadow: none;
-}
-@media (max-width: 900px) {
-  #dash .g3 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* selected business in the list */
-#dash .item.sel {
-  border-color: var(--lime);
-  background: rgba(212, 255, 0, 0.1);
+  background: var(--lime-10);
 }
 #dash .btn.ic {
   padding: 8px;
@@ -774,15 +657,15 @@
 
 /* accept / reject buttons */
 #dash .btn.ok {
-  background: #2ecc71;
-  color: #06130b;
+  background: var(--ok);
+  color: var(--ink);
 }
 #dash .btn.no {
   background: var(--bad);
-  color: #fff;
+  color: var(--on-bad);
 }
 #dash .btn.ok:hover {
-  box-shadow: 0 10px 30px -8px #2ecc71;
+  box-shadow: 0 10px 30px -8px var(--ok);
 }
 #dash .btn.no:hover {
   box-shadow: 0 10px 30px -8px var(--bad);
@@ -813,5 +696,5 @@
 #dash select:focus,
 #dash textarea:focus {
   border-color: var(--lime);
-  box-shadow: 0 0 0 4px rgba(212, 255, 0, 0.15);
+  box-shadow: 0 0 0 4px var(--lime-16);
 }
