@@ -539,7 +539,7 @@ export default function Home() {
           <a href="#about">About</a>
           <a href="#features">Features</a>
           <a href="#demo">Demo</a>
-          <a href="#fame">Hall of fame</a>
+          {/* <a href="#fame">Hall of fame</a> */}
           <a href="#plans">Plans</a>
         </div>
         {loading ? (
@@ -755,7 +755,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hof" id="fame">
+      {/* <section className="hof" id="fame">
         <div className="wrap">
           <h2 className="rv">
             Hall <span className="o">of fame</span>
@@ -772,7 +772,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="pr" id="plans">
         <div className="wrap">

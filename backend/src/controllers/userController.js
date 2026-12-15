@@ -73,7 +73,7 @@ const registerCustomer = async (cid, bid) => {
     business: bid,
   });
 
-  if (businessOwner.owner.plan === "free" && customerCount >= 2) {
+  if (businessOwner.owner.plan === "free" && customerCount >= 100) {
     return {
       success: false,
       message:

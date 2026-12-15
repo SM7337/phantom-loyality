@@ -69,4 +69,6 @@
 - Added all the purchasing shit and limits. Only analytics limits left.
 - Analytics limits set.
 - Now what?
-- No text in these - User dashboard membership spent, cashier dashboard employer contact.
+- No text in these - User dashboard membership spent, cashier dashboard employer contact. Fixed it.
+- No premium plan limits though.
+- There maybe some bugs, not that common. I'm gonna test some themes stuff now.

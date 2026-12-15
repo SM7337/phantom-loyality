@@ -26,3 +26,4 @@
 - Customer opt outs - Done
 - Remove messages table when locked - Done
 - Add a loading thing - Todo
+- Premium plan limits - Todo

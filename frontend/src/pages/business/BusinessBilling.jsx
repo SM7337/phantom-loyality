@@ -10,7 +10,7 @@ const RANK = { free: 0, premium: 1, enterprise: 2 };
 const PLANS = {
   free: {
     label: "Free",
-    price: "$0",
+    price: "0 LKR",
     businesses: "3",
     customers: "100",
     messaging: false,
@@ -283,7 +283,7 @@ export default function BusinessBilling() {
                   p.status === "paid" ? "" : p.status === "pending" ? "y" : "r"
                 }
               >
-                {p.status.replace("_", " ")}
+                {p.status.replace("_", " ").toUpperCase()}
               </Badge>,
             ])}
           />

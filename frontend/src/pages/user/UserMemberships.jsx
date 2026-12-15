@@ -17,6 +17,7 @@ export default function UserMemberships() {
 
         {memberships.map((b) => {
           const selected = current?.business._id === b.business._id;
+
           return (
             <div
               className={`item ${selected ? "sel" : ""}`}
@@ -32,7 +33,7 @@ export default function UserMemberships() {
                   <b>{b.business.businessName}</b>
                   <small>
                     {/* {b.points.toLocaleString("en-US")} points · {rs(b.spent)}{" "} */}
-                    Spent · Member since{" "}
+                    {b.pointsRedeemed} Spent · Member since{" "}
                     {new Date(b.createdAt).toLocaleString("en-LK", {
                       timeZone: "Asia/Colombo",
                       year: "numeric",

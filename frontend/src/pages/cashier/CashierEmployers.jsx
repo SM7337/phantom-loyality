@@ -27,7 +27,6 @@ export default function CashierEmployers() {
               >
                 <span>
                   <b>{b.name}</b>
-                  <small>Contact here</small>
                 </span>
                 {selected && <Badge>Selected</Badge>}
               </button>
