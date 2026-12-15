@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
+import { apiFetch } from "./apiRequests";
 
 async function api(method, path, body) {
-  const res = await fetch(`/api/${path}`, {
+  const res = await apiFetch(`/api/${path}`, {
     method: method,
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -98,6 +99,10 @@ export function AuthProvider({ children }) {
     return await api("PATCH", "user/cashier/acceptOrRejectRedeem", data);
   };
 
+  const optOutCustomer = async (data) => {
+    return await api("POST", "user/business/optOut", data);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -118,6 +123,7 @@ export function AuthProvider({ children }) {
         deleteReward,
         claimReward,
         acceptOrRejectRedeem,
+        optOutCustomer,
       }}
     >
       {children}

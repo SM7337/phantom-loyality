@@ -1,11 +1,38 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
-import { Top, Badge, Table, PLANS } from "./BusinessPages";
+import { Top, Badge, Table } from "./BusinessPages";
 import { useNotifications } from "../../context/useNotifications";
+import { apiFetch } from "../../context/apiRequests";
 
 /* ---------- Billing ---------- */
 
 const RANK = { free: 0, premium: 1, enterprise: 2 };
+const PLANS = {
+  free: {
+    label: "Free",
+    price: "$0",
+    customers: "50",
+    messaging: false,
+    analytics: false,
+    support: false,
+  },
+  premium: {
+    label: "Premium",
+    price: "10,000 LKR/mo",
+    customers: "1,000",
+    messaging: true,
+    analytics: true,
+    support: false,
+  },
+  enterprise: {
+    label: "Enterprise",
+    price: "Custom",
+    customers: "Unlimited",
+    messaging: true,
+    analytics: true,
+    support: true,
+  },
+};
 
 // Fresh plan info straight from the server (no big dashboard refresh)
 async function fetchStatus() {
@@ -54,7 +81,7 @@ const formatDate = (iso) =>
   });
 
 async function post(url, body) {
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     method: "POST",
     credentials: "include", // send the login cookie, same as the rest of the app
     headers: { "Content-Type": "application/json" },
@@ -215,9 +242,7 @@ export default function Billing() {
             </p>
             <ul className="fl">
               <li>{p.customers} customers</li>
-              <li className={p.messaging ? "" : "no"}>
-                WhatsApp / SMS messaging
-              </li>
+              <li className={p.messaging ? "" : "no"}>SMS messaging</li>
               <li className={p.analytics ? "" : "no"}>Advanced analytics</li>
               <li className={p.support ? "" : "no"}>Priority support</li>
             </ul>

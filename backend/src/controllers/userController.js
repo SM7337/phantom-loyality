@@ -5,9 +5,37 @@ const Purchase = require("../models/Purchase");
 const Membership = require("../models/Membership");
 const Reward = require("../models/Reward");
 const Redeem = require("../models/Redeem");
+const SMS = require("../models/SMS");
+
+const { sendSms } = require("../services/sms");
 
 const generateReference = require("../utils/referenceGenerator");
 
+const sendMsg = async (cid, bid, content, type) => {
+  try {
+    const customer = await User.findById(cid);
+    const business = await Business.findById(bid);
+
+    if (!customer || !business) {
+      return { success: false, info: "Invalid ID's" };
+    }
+
+    await sendSms(customer.phone, content);
+
+    const sms = await SMS.create({
+      customer: cid,
+      business: bid,
+      content: content,
+      type: type,
+    });
+
+    return { success: true, info: sms };
+  } catch (err) {
+    return { success: false, info: err };
+  }
+};
+
+// SMS - Tested
 const registerCustomer = async (cid, bid) => {
   const customer = await User.findById(cid);
   const business = await Business.findById(bid);
@@ -34,6 +62,13 @@ const registerCustomer = async (cid, bid) => {
     customer: customer._id,
     business: business._id,
   });
+
+  await sendMsg(
+    cid,
+    bid,
+    `You have been enrolled in the loyalty program of ${business.businessName}`,
+    "register",
+  );
 
   return {
     success: true,
@@ -135,6 +170,13 @@ const getUserData = async (req, res) => {
       .populate("customer", "name username")
       .sort({ createdAt: -1 });
 
+    data.businessMessages = await SMS.find({
+      business: { $in: businessIds },
+    })
+      .populate("customer", "name username phone")
+      .populate("business", "businessName")
+      .sort({ createdAt: -1 });
+
     res.status(200).json(data);
   } catch (error) {
     res.status(500).json({
@@ -159,6 +201,8 @@ const createBusiness = async (req, res, next) => {
       owner: owner,
       businessName: name,
     });
+
+    const u = await User.findById(req.user._id);
 
     res.status(201).json({
       message: "Business created successfully",
@@ -269,6 +313,11 @@ const createCashier = async (req, res, next) => {
       employer: employer._id,
     });
 
+    await sendSms(
+      user.phone,
+      `You have been assigned as a cashier for ${employer.businessName}.`,
+    );
+
     res.status(201).json({
       message: "Cashier registered successfully",
     });
@@ -297,6 +346,7 @@ const fireCashier = async (req, res, next) => {
   }
 };
 
+// SMS - Tested
 const newPurchase = async (req, res, next) => {
   try {
     const { cun, amount, details, eid } = req.body;
@@ -356,6 +406,13 @@ const newPurchase = async (req, res, next) => {
         },
       },
       { new: true },
+    );
+
+    sendMsg(
+      customer._id,
+      employer._id,
+      `Your purchase of ${amount} LKR at ${employer.businessName} was succesful and you've recieved ${pointsGiven} points. Thanks for using Phantom Loyalty.`,
+      "purchase",
     );
 
     return res.status(200).json({
@@ -439,6 +496,7 @@ const deleteReward = async (req, res, next) => {
   }
 };
 
+// SMS - Tested
 const claimReward = async (req, res, next) => {
   try {
     const rid = req.body.rid;
@@ -474,6 +532,13 @@ const claimReward = async (req, res, next) => {
       rewardName: reward.name,
       rewardPrice: reward.price,
     });
+
+    sendMsg(
+      req.user._id,
+      reward.business._id,
+      `Reward claimed successfully, your reference number is ${redeem.referenceNumber}. Go to the nearest branch and recieve your reward.`,
+      "redeem",
+    );
 
     res.status(200).json({
       message: `Reward claimed successfully, your reference number is ${redeem.referenceNumber}`,
@@ -530,6 +595,44 @@ const acceptOrRejectRedeem = async (req, res, next) => {
   }
 };
 
+// SMS - Tested
+const optOutCustomer = async (req, res, next) => {
+  try {
+    const uid = req.body.uid;
+    const bid = req.body.bid;
+
+    const membership = await Membership.findOne({
+      customer: uid,
+      business: bid,
+    });
+
+    if (!membership) {
+      return res.status(404).json({ error: "Membership not found" });
+    }
+
+    const c = await User.findById(uid);
+    const b = await Business.findById(bid);
+
+    await Membership.findOneAndDelete({
+      customer: uid,
+      business: bid,
+    });
+
+    await sendMsg(
+      uid,
+      bid,
+      `You've been opted out as a customer for ${b.businessName}.`,
+      "opted out",
+    );
+
+    return res.status(200).json({
+      message: "Customer opted out",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getUserData,
   createBusiness,
@@ -543,4 +646,5 @@ module.exports = {
   deleteReward,
   claimReward,
   acceptOrRejectRedeem,
+  optOutCustomer,
 };

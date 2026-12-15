@@ -25,7 +25,7 @@ const membershipSchema = new mongoose.Schema(
     pointsRedeemed: {
       type: Number,
       required: true,
-      deafult: 0,
+      default: 0,
     },
   },
   {

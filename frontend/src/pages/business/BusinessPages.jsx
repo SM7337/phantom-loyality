@@ -1,8 +1,6 @@
 // UI only. Everything named SAMPLE_ is fake data: replace it with your API calls.
 // Follow the pattern in BusinessList.jsx (useState + useEffect + fetch).
-import { useState } from "react";
-import { useNavigate, useOutletContext } from "react-router";
-import { useAuth } from "../../context/useAuth";
+import { useOutletContext } from "react-router";
 
 /* ---------- shared pieces (also used by Overview, Dashboard and BusinessList) ---------- */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -17,33 +15,6 @@ export const Top = ({ kicker, title, children }) => (
     <div>{children}</div>
   </div>
 );
-
-export const PLANS = {
-  free: {
-    label: "Free",
-    price: "$0",
-    customers: "50",
-    messaging: false,
-    analytics: false,
-    support: false,
-  },
-  premium: {
-    label: "Premium",
-    price: "$9.99/mo",
-    customers: "1,000",
-    messaging: true,
-    analytics: true,
-    support: false,
-  },
-  enterprise: {
-    label: "Enterprise",
-    price: "Custom",
-    customers: "Unlimited",
-    messaging: true,
-    analytics: true,
-    support: true,
-  },
-};
 
 export const Badge = ({ tone = "", children }) => (
   <span className={`bd ${tone}`}>{children}</span>
@@ -105,112 +76,3 @@ export const ScopeToggle = () => {
     </div>
   );
 };
-
-/* ---------- Messages ---------- */
-// TODO: GET the message log of the selected business
-const SAMPLE_MESSAGES = [
-  {
-    id: 1,
-    when: "11 Dec 10:24",
-    customer: "Nimali Perera",
-    event: "purchase",
-    providerId: "SMa1b2c3e",
-    status: "delivered",
-  },
-  {
-    id: 2,
-    when: "10 Dec 17:05",
-    customer: "Kasun Silva",
-    event: "welcome",
-    providerId: "SMa1b694e",
-    status: "delivered",
-  },
-  {
-    id: 3,
-    when: "09 Dec 12:41",
-    customer: "Ayesha Fernando",
-    event: "purchase",
-    providerId: "",
-    status: "failed",
-  },
-];
-
-export function Messages() {
-  const navigate = useNavigate();
-  const free = "free";
-
-  const retry = (id) => {
-    // TODO: ask your API to resend this message
-    console.log("retry", id);
-  };
-
-  return (
-    <>
-      <Top kicker="WhatsApp notifications" title="Messages">
-        <Badge tone={free ? "y" : ""}>{free ? "Locked" : "Active"}</Badge>
-      </Top>
-      {free && (
-        <div
-          className="cd"
-          style={{ marginBottom: 16, borderColor: "var(--lime)" }}
-        >
-          <h3>Messaging needs Premium or Enterprise</h3>
-          <p className="mut" style={{ marginBottom: 14 }}>
-            Messages are skipped on the Free plan. Purchases and redemptions
-            still work.
-          </p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => navigate("/business/billing")}
-          >
-            View plans
-          </button>
-        </div>
-      )}
-      <div className="cd">
-        <Table
-          head={[
-            "When",
-            "Customer",
-            "Event",
-            "Provider message ID",
-            "Status",
-            "",
-          ]}
-          rows={SAMPLE_MESSAGES.map((m) => [
-            m.id,
-            m.when,
-            m.customer,
-            m.event,
-            m.providerId || "–",
-            <Badge
-              tone={
-                m.status === "failed"
-                  ? "r"
-                  : m.status === "delivered"
-                    ? ""
-                    : "y"
-              }
-            >
-              {m.status}
-            </Badge>,
-            m.status === "failed" && (
-              <button
-                type="button"
-                className="btn s o"
-                onClick={() => retry(m.id)}
-              >
-                Retry
-              </button>
-            ),
-          ])}
-        />
-        <p className="mut" style={{ marginTop: 12, fontSize: 13 }}>
-          A provider acceptance response is not proof of delivery, so status is
-          tracked separately.
-        </p>
-      </div>
-    </>
-  );
-}

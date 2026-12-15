@@ -57,3 +57,12 @@
 - Notifications are done too, ChatGPT made it very easy and it only took me few minutes to do it.
 - Next is overview of the business dashboard especially graphs and shit.
 - I gotta make the overview pages look better.
+
+### 12/15/2026
+
+- I'll finish the project today.
+- SMS API connected and works perfectly.
+- Need to add a message history.
+- Enough SMS for the whole demonstration.
+- Done and done everything.
+- Few more stuff and it's over but Claude paused.

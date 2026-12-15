@@ -21,6 +21,9 @@
 - Fix notifications asap especially reference - Done
 - Business overview functionality - Done
 - Business overview cards - Done
+- Add messaging - Done
+- Save message history - Done
+- Customer opt outs - Done
 - Update customer overview - Todo
 - Remove messages table when locked - Todo
 - Add a loading thing - Todo

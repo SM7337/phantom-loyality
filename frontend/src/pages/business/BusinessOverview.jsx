@@ -7,16 +7,6 @@ import TopCustomersChart from "./components/TopCustomersChart";
 import TopRewardsChart from "./components/TopRewardsChart";
 import RedemptionRate from "./components/RedemptionRate";
 
-// TODO: replace with totals from your API
-const SAMPLE_STATS = {
-  sales: 184500,
-  purchases: 32,
-  issued: 1845,
-  redeemed: 600,
-  redemptions: 4,
-  members: 8,
-};
-
 function getDailyPurchaseHistory(purchases, scopeIds, n = 7) {
   const today = new Date();
   const days = [];
@@ -164,6 +154,32 @@ function getPointsTotals(purchases, redeems, scopeIds) {
   return { issued, redeemed };
 }
 
+// Numbers for the four cards, from the real data and respecting the selected scope
+function getSummary(purchases, redeems, members, scopeIds) {
+  const scopedPurchases = purchases.filter((p) =>
+    scopeIds.includes(p.employer?._id),
+  );
+  const scopedRedeems = redeems.filter((r) => redeemInScope(r, scopeIds));
+  const scopedMembers = members.filter((m) =>
+    scopeIds.includes(String(m.business?._id ?? m.business)),
+  );
+
+  return {
+    sales: scopedPurchases.reduce((sum, p) => sum + (p.amount || 0), 0),
+    purchases: scopedPurchases.length,
+    issued: scopedPurchases.reduce((sum, p) => sum + (p.pointsGiven || 0), 0),
+    redeemed: scopedRedeems
+      .filter((r) => r.status === "completed")
+      .reduce((sum, r) => sum + (r.rewardPrice || 0), 0),
+    redemptions: scopedRedeems.filter((r) => r.status === "completed").length,
+    pending: scopedRedeems.filter((r) => r.status === "pending").length,
+    // the same person can be a member of several of your businesses, count them once
+    members: new Set(
+      scopedMembers.map((m) => String(m.customer?._id ?? m.customer)),
+    ).size,
+  };
+}
+
 function Stat({ label, value, note }) {
   return (
     <div className="cd kp">
@@ -176,7 +192,6 @@ function Stat({ label, value, note }) {
 
 export default function BusinessOverview() {
   const { scope, current, userData, scopeIds } = useOutletContext(); // scopeIds is also available for your future API calls
-  const s = SAMPLE_STATS;
   const navigate = useNavigate();
 
   if (userData.businesses.length === 0) {
@@ -187,6 +202,12 @@ export default function BusinessOverview() {
 
   const redeems = userData.businessRedeems || [];
   const totals = getPointsTotals(userData.businessPurchases, redeems, scopeIds);
+  const s = getSummary(
+    userData.businessPurchases,
+    redeems,
+    userData.businessMembers || [],
+    scopeIds,
+  );
 
   return (
     <>
@@ -206,11 +227,14 @@ export default function BusinessOverview() {
           value={rs(s.sales)}
           note={`${s.purchases} purchases`}
         />
-        <Stat label="Points issued" value={s.issued.toLocaleString("en-US")} />
+        <Stat
+          label="Points issued"
+          value={Math.round(s.issued).toLocaleString("en-US")}
+        />
         <Stat
           label="Points redeemed"
-          value={s.redeemed.toLocaleString("en-US")}
-          note={`${s.redemptions} redemptions`}
+          value={Math.round(s.redeemed).toLocaleString("en-US")}
+          note={`${s.redemptions} redemptions${s.pending ? ` · ${s.pending} pending` : ""}`}
         />
         <Stat label="Members" value={s.members} />
       </div>
