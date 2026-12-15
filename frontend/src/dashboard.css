@@ -787,3 +787,31 @@
 #dash .btn.no:hover {
   box-shadow: 0 10px 30px -8px var(--bad);
 }
+
+/* select and textarea, same look as inputs */
+#dash select,
+#dash textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--bd);
+  background: transparent;
+  color: var(--fg);
+  font: 500 14px Inter;
+  outline: 0;
+  margin: 5px 0 12px;
+  transition: 0.2s;
+}
+#dash textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+#dash select option {
+  background: var(--bg2);
+  color: var(--fg);
+}
+#dash select:focus,
+#dash textarea:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 4px rgba(212, 255, 0, 0.15);
+}

@@ -24,6 +24,5 @@
 - Add messaging - Done
 - Save message history - Done
 - Customer opt outs - Done
-- Update customer overview - Todo
-- Remove messages table when locked - Todo
+- Remove messages table when locked - Done
 - Add a loading thing - Todo

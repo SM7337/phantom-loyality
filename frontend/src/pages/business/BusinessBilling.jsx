@@ -11,7 +11,8 @@ const PLANS = {
   free: {
     label: "Free",
     price: "$0",
-    customers: "50",
+    businesses: "3",
+    customers: "100",
     messaging: false,
     analytics: false,
     support: false,
@@ -19,7 +20,8 @@ const PLANS = {
   premium: {
     label: "Premium",
     price: "10,000 LKR/mo",
-    customers: "1,000",
+    businesses: "10",
+    customers: "10,000",
     messaging: true,
     analytics: true,
     support: false,
@@ -27,24 +29,13 @@ const PLANS = {
   enterprise: {
     label: "Enterprise",
     price: "Custom",
+    businesses: "Unlimited",
     customers: "Unlimited",
     messaging: true,
     analytics: true,
     support: true,
   },
 };
-
-// Fresh plan info straight from the server (no big dashboard refresh)
-async function fetchStatus() {
-  try {
-    const response = await fetch("/api/payments/status", {
-      credentials: "include",
-    });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
-}
 
 // The user's payments from Polar. null means it failed.
 async function fetchHistory() {
@@ -93,11 +84,10 @@ async function post(url, body) {
   return data;
 }
 
-export default function Billing() {
+export default function BusinessBilling() {
   const { notify } = useNotifications();
   const { userData, refreshUserData } = useOutletContext();
-  const [status, setStatus] = useState(null); // fresh { plan, cancelAtPeriodEnd, currentPeriodEnd } from /api/payments/status
-  const sub = status ?? userData?.subscription;
+  const sub = userData?.thisUser; // { plan, cancelAtPeriodEnd, currentPeriodEnd, ... }
   const [payments, setPayments] = useState(null); // null = still loading
   const [paymentsFailed, setPaymentsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -105,51 +95,42 @@ export default function Billing() {
 
   const plan = sub?.plan in PLANS ? sub.plan : "free";
 
-  // Load the real plan when the page opens. Coming back from Polar (?polar=success) the webhook can arrive
-  // a few seconds late, so keep checking (max 8 times, 2s apart) until the plan is no longer free.
-  // Then refresh the rest of the dashboard ONCE. Progress lives in sessionStorage so a remount can't restart it.
+  // Coming back from Polar (?polar=success) the webhook can arrive a few seconds late, so refresh the data
+  // a few times (max 8, 2s apart) until the plan is no longer free. It never refreshes on a normal visit.
+  // The attempts left live in sessionStorage so a remount can't restart it.
   useEffect(() => {
-    let cancelled = false;
-
-    const loadPayments = async () => {
-      const list = await fetchHistory();
-      if (cancelled) return;
-      setPaymentsFailed(list === null);
-      setPayments(list ?? []);
-    };
-
     if (new URLSearchParams(window.location.search).has("polar")) {
       sessionStorage.setItem("polarPoll", "8");
       window.history.replaceState(null, "", window.location.pathname); // a reload must not start it again
     }
 
-    (async () => {
-      let left = Number(sessionStorage.getItem("polarPoll") ?? 0);
-      loadPayments(); // show the history right away, don't wait for the polling
-      let data = await fetchStatus();
-
-      while (!cancelled && data?.plan === "free" && left > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        if (cancelled) return;
-        left -= 1;
-        sessionStorage.setItem("polarPoll", String(left));
-        data = await fetchStatus();
-      }
-      if (cancelled) return;
-
-      if (data) setStatus(data);
-
-      const wasPolling = sessionStorage.getItem("polarPoll") !== null;
+    const left = Number(sessionStorage.getItem("polarPoll") ?? 0);
+    if (left <= 0 || plan !== "free") {
       sessionStorage.removeItem("polarPoll");
-      if (wasPolling) await loadPayments(); // the new order may have arrived while polling
-      if (wasPolling && data && data.plan !== "free") refreshUserData?.(); // one refresh so the sidebar, limits, etc. update
-    })();
+      return;
+    }
 
+    const id = setTimeout(async () => {
+      sessionStorage.setItem("polarPoll", String(left - 1));
+      await refreshUserData?.();
+    }, 2000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, userData]);
+
+  // Payment history: load when the page opens and again whenever the plan changes (a new order just arrived)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const list = await fetchHistory();
+      if (cancelled) return;
+      setPaymentsFailed(list === null);
+      setPayments(list ?? []);
+    })();
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [plan]);
 
   const ending = plan !== "free" && Boolean(sub?.cancelAtPeriodEnd); // cancellation already scheduled
   const periodEnd = sub?.currentPeriodEnd
@@ -180,9 +161,7 @@ export default function Billing() {
       const data = await post("/api/payments/cancel", {});
       notify(data.message || "Subscription cancelled");
       setConfirmingCancel(false);
-      const fresh = await fetchStatus();
-      if (fresh) setStatus(fresh);
-      refreshUserData?.(); // let the rest of the dashboard catch up
+      await refreshUserData?.(); // thisUser now has cancelAtPeriodEnd = true
     } catch (error) {
       console.error("Cancel failed:", error);
       notify(error.message || "Could not cancel the subscription");
@@ -211,7 +190,7 @@ export default function Billing() {
     if (key === "enterprise") return "Contact sales";
     if (RANK[key] < RANK[plan])
       return key === "free" ? "Cancel to switch to Free" : "Lower tier";
-    return "Upgrade with Polar checkout";
+    return "Upgrade";
   };
 
   const disabled = (key) =>
@@ -241,6 +220,7 @@ export default function Billing() {
                 : " "}
             </p>
             <ul className="fl">
+              <li>{p.businesses} businesses</li>
               <li>{p.customers} customers</li>
               <li className={p.messaging ? "" : "no"}>SMS messaging</li>
               <li className={p.analytics ? "" : "no"}>Advanced analytics</li>

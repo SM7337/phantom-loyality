@@ -86,6 +86,7 @@ export default function BusinessDashboard() {
       return result;
     } catch (error) {
       console.error("Failed to create business:", error);
+      notify(error.message);
       throw error;
     }
   };
@@ -258,8 +259,10 @@ export default function BusinessDashboard() {
         <div className="me">
           <b>{user.name || user.email}</b>
           {/* add className y for free */}
-          <span className={`bd ${userData.plan === "premium" ? "" : "y"}`}>
-            {userData.plan === "premium" ? "PREMIUM" : "FREE"}
+          <span
+            className={`bd ${userData.thisUser.plan === "premium" ? "" : "y"}`}
+          >
+            {userData.thisUser.plan === "premium" ? "PREMIUM" : "FREE"}
           </span>
         </div>
       </aside>

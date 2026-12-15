@@ -21,10 +21,40 @@ async function findUser(sub) {
   return null;
 }
 
+const LIVE = ["active", "trialing"];
+const ENDED = ["canceled", "unpaid", "incomplete_expired"];
+
+// Back to the free plan and forget the subscription
+function resetSubscription(user) {
+  if (user.plan !== "enterprise") user.plan = "free";
+  user.polarSubscriptionId = undefined;
+  user.cancelAtPeriodEnd = false;
+  user.currentPeriodEnd = undefined;
+}
+
 async function syncSubscription(sub) {
   const user = await findUser(sub);
   if (!user) {
     console.warn("Polar webhook: no user found for subscription", sub.id);
+    return;
+  }
+
+  // Events can arrive late or out of order. An event about an OLDER subscription must not
+  // overwrite the current one. Only a live subscription is allowed to take over.
+  const isCurrent =
+    !user.polarSubscriptionId || user.polarSubscriptionId === sub.id;
+  if (!isCurrent && !LIVE.includes(sub.status)) {
+    console.log(
+      "Polar webhook: ignoring event for a non-current subscription",
+      sub.id,
+    );
+    return;
+  }
+
+  // the subscription is over
+  if (ENDED.includes(sub.status)) {
+    resetSubscription(user);
+    await user.save();
     return;
   }
 
@@ -42,12 +72,10 @@ async function syncSubscription(sub) {
     sub.current_period_end ?? sub.currentPeriodEnd ?? user.currentPeriodEnd;
 
   // never touch enterprise users
-  if (user.plan !== "enterprise") {
-    if (["active", "trialing"].includes(sub.status)) user.plan = "premium";
-    if (["canceled", "unpaid", "incomplete_expired"].includes(sub.status))
-      user.plan = "free";
-    // incomplete / past_due: leave the plan as it is
+  if (user.plan !== "enterprise" && LIVE.includes(sub.status)) {
+    user.plan = "premium";
   }
+  // incomplete / past_due: leave the plan as it is
 
   await user.save();
 }
@@ -56,15 +84,26 @@ async function revokeSubscription(sub) {
   const user = await findUser(sub);
   if (!user) return;
 
-  if (user.plan !== "enterprise") user.plan = "free";
-  user.polarSubscriptionId = undefined;
-  user.cancelAtPeriodEnd = false;
-  user.currentPeriodEnd = undefined;
+  // a late "revoked" for an old subscription must not downgrade a newer one
+  if (user.polarSubscriptionId && user.polarSubscriptionId !== sub.id) {
+    console.log(
+      "Polar webhook: ignoring revoke of a non-current subscription",
+      sub.id,
+    );
+    return;
+  }
+
+  resetSubscription(user);
   await user.save();
 }
 
 // Mounted with express.raw(), see app.js. Needs the RAW body to verify the signature.
 module.exports = async function polarWebhook(req, res) {
+  console.log("Polar webhook: request received");
+  if (!process.env.POLAR_WEBHOOK_SECRET) {
+    console.error("Polar webhook: POLAR_WEBHOOK_SECRET is not set in .env");
+  }
+
   let event;
   try {
     event = await webhooks.validateEvent(
@@ -77,13 +116,30 @@ module.exports = async function polarWebhook(req, res) {
       process.env.POLAR_WEBHOOK_SECRET ?? "",
     );
   } catch (error) {
-    if (error instanceof webhooks.PolarWebhookVerificationError)
+    if (error instanceof webhooks.PolarWebhookVerificationError) {
+      console.error(
+        "Polar webhook: signature check FAILED. POLAR_WEBHOOK_SECRET must be the secret of the endpoint Polar is calling (a new endpoint = a new secret).",
+      );
       return res.status(403).send("");
-    if (error instanceof webhooks.PolarWebhookUnknownTypeError)
+    }
+    if (error instanceof webhooks.PolarWebhookUnknownTypeError) {
+      console.warn("Polar webhook: unknown event type, ignored");
       return res.status(202).send(""); // event type this SDK doesn't know, don't retry
+    }
     console.error("Polar webhook error:", error);
     return res.status(400).send("");
   }
+
+  console.log(
+    "Polar webhook:",
+    event.type,
+    "| id:",
+    event.data?.id,
+    "| status:",
+    event.data?.status,
+    "| metadata:",
+    JSON.stringify(event.data?.metadata ?? {}),
+  );
 
   try {
     switch (event.type) {
@@ -98,6 +154,7 @@ module.exports = async function polarWebhook(req, res) {
         await revokeSubscription(event.data);
         break;
       default:
+        console.log("Polar webhook: ignoring", event.type);
         break; // ignore everything else
     }
   } catch (error) {

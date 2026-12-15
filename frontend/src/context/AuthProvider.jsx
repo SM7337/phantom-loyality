@@ -103,6 +103,10 @@ export function AuthProvider({ children }) {
     return await api("POST", "user/business/optOut", data);
   };
 
+  const sendCustomSms = async (data) => {
+    return await api("POST", "user/business/customSms", data);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -124,6 +128,7 @@ export function AuthProvider({ children }) {
         claimReward,
         acceptOrRejectRedeem,
         optOutCustomer,
+        sendCustomSms,
       }}
     >
       {children}

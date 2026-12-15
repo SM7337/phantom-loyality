@@ -25,8 +25,6 @@ export default function CashierPurchases() {
       (purchase) => purchase.employer._id === current._id,
     ) || [];
 
-  console.log(userData);
-
   const save = async (e) => {
     e.preventDefault();
 

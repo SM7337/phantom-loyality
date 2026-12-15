@@ -200,6 +200,9 @@ export default function BusinessOverview() {
 
   const data = getDailyPurchaseHistory(userData.businessPurchases, scopeIds);
 
+  // Soft lock: advanced analytics are for paid plans (the plan belongs to the account owner)
+  const advanced = (userData?.thisUser?.plan ?? "free") !== "free";
+
   const redeems = userData.businessRedeems || [];
   const totals = getPointsTotals(userData.businessPurchases, redeems, scopeIds);
   const s = getSummary(
@@ -238,33 +241,70 @@ export default function BusinessOverview() {
         />
         <Stat label="Members" value={s.members} />
       </div>
-      <div className="g g2e">
-        <TransactionChart
-          weekData={getDailyPurchaseHistory(
-            userData.businessPurchases,
-            scopeIds,
-            7,
-          )}
-          monthData={getDailyPurchaseHistory(
-            userData.businessPurchases,
-            scopeIds,
-            30,
-          )}
-        />
-        <LoyaltyPointsChart
-          data={getDailyPointsHistory(userData.businessPurchases, scopeIds)}
-        />
-      </div>
-      <div className="g g2e">
-        <TopCustomersChart
-          data={getTopCustomers(userData.businessPurchases, scopeIds)}
-        />
-        <TopRewardsChart data={getTopRewards(redeems, scopeIds)} />
-      </div>
-      <div className="g g2e">
-        <RedeemStatusChart data={getRedeemStatusSplit(redeems, scopeIds)} />
-        <RedemptionRate issued={totals.issued} redeemed={totals.redeemed} />
-      </div>
+      {advanced ? (
+        <>
+          <div className="g g2e">
+            <TransactionChart
+              weekData={getDailyPurchaseHistory(
+                userData.businessPurchases,
+                scopeIds,
+                7,
+              )}
+              monthData={getDailyPurchaseHistory(
+                userData.businessPurchases,
+                scopeIds,
+                30,
+              )}
+            />
+            <LoyaltyPointsChart
+              data={getDailyPointsHistory(userData.businessPurchases, scopeIds)}
+            />
+          </div>
+          <div className="g g2e">
+            <TopCustomersChart
+              data={getTopCustomers(userData.businessPurchases, scopeIds)}
+            />
+            <TopRewardsChart data={getTopRewards(redeems, scopeIds)} />
+          </div>
+          <div className="g g2e">
+            <RedeemStatusChart data={getRedeemStatusSplit(redeems, scopeIds)} />
+            <RedemptionRate issued={totals.issued} redeemed={totals.redeemed} />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Free plan: the basics only */}
+          <div className="g g2e">
+            <TransactionChart
+              weekData={getDailyPurchaseHistory(
+                userData.businessPurchases,
+                scopeIds,
+                7,
+              )}
+              monthData={getDailyPurchaseHistory(
+                userData.businessPurchases,
+                scopeIds,
+                30,
+              )}
+            />
+            <RedeemStatusChart data={getRedeemStatusSplit(redeems, scopeIds)} />
+          </div>
+          <div className="cd" style={{ borderColor: "var(--lime)" }}>
+            <h3>Unlock advanced analytics</h3>
+            <p className="mut" style={{ marginBottom: 14 }}>
+              Premium and Enterprise include the loyalty points trend, your top
+              customers, your top rewards and your redemption rate.
+            </p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => navigate("/dashboard/business/billing")}
+            >
+              View plans
+            </button>
+          </div>
+        </>
+      )}
     </>
   );
 }

@@ -15,6 +15,7 @@ router.post("/business/fireCashier", userController.fireCashier);
 router.post("/business/createReward", userController.createReward);
 router.post("/business/deleteReward", userController.deleteReward);
 router.post("/business/optOut", userController.optOutCustomer);
+router.post("/business/customSms", userController.sendCustomSms);
 
 router.patch("/business/rename", userController.renameBusiness);
 router.patch("/business/pph", userController.updatePointRule);

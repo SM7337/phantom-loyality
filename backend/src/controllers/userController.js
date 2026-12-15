@@ -57,6 +57,30 @@ const registerCustomer = async (cid, bid) => {
     };
   }
 
+  const businessOwner = await Business.findById(bid).populate(
+    "owner",
+    "plan name username",
+  );
+
+  if (!businessOwner || !businessOwner.owner) {
+    return {
+      success: false,
+      message: "Business or owner not found.",
+    };
+  }
+
+  const customerCount = await Membership.countDocuments({
+    business: bid,
+  });
+
+  if (businessOwner.owner.plan === "free" && customerCount >= 2) {
+    return {
+      success: false,
+      message:
+        "This business has reached its customer limit. Please contact the owner.",
+    };
+  }
+
   // Create membership
   const membership = await Membership.create({
     customer: customer._id,
@@ -177,6 +201,8 @@ const getUserData = async (req, res) => {
       .populate("business", "businessName")
       .sort({ createdAt: -1 });
 
+    data.thisUser = await User.findById(req.user._id);
+
     res.status(200).json(data);
   } catch (error) {
     res.status(500).json({
@@ -190,6 +216,21 @@ const createBusiness = async (req, res, next) => {
     // Owner, Name, Description
     const owner = req.user._id;
     const name = req.body.businessName;
+
+    const user = await User.findById(owner);
+    if (!user) {
+      return res.status(400).json({ error: "User does not exist" });
+    }
+
+    const businessCount = await Business.countDocuments({
+      owner: owner,
+    });
+
+    if (businessCount >= 3 && user.plan === "free") {
+      return res.status(500).json({
+        error: "You've reached the business limit for the current plan.",
+      });
+    }
 
     if (name.length < 5) {
       return res
@@ -376,7 +417,7 @@ const newPurchase = async (req, res, next) => {
       const result = await registerCustomer(customer._id, employer._id);
       if (result.success === false) {
         return res.status(500).json({
-          message: result.info,
+          error: result.message,
         });
       }
       membership = await Membership.findOne({
@@ -633,6 +674,18 @@ const optOutCustomer = async (req, res, next) => {
   }
 };
 
+// SMS - Tested
+const sendCustomSms = async (req, res, next) => {
+  try {
+    await sendMsg(req.body.cid, req.body.bid, req.body.content);
+    return res.status(200).json({
+      message: "Message sent",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getUserData,
   createBusiness,
@@ -647,4 +700,5 @@ module.exports = {
   claimReward,
   acceptOrRejectRedeem,
   optOutCustomer,
+  sendCustomSms,
 };

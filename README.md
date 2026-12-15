@@ -66,3 +66,7 @@
 - Enough SMS for the whole demonstration.
 - Done and done everything.
 - Few more stuff and it's over but Claude paused.
+- Added all the purchasing shit and limits. Only analytics limits left.
+- Analytics limits set.
+- Now what?
+- No text in these - User dashboard membership spent, cashier dashboard employer contact.

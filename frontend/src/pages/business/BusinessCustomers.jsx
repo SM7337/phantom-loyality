@@ -46,7 +46,7 @@ export default function BusinessCustomers() {
   return (
     <>
       <Top kicker="Loyalty accounts" title="Customers">
-        <Badge>{memberships.length}</Badge>
+        <Badge>{shown.length}</Badge>
       </Top>
       <div className="cd">
         <input
