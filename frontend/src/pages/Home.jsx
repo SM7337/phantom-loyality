@@ -83,7 +83,7 @@ const PLANS = [
   ],
   [
     "Premium",
-    "$9.99",
+    "10,000",
     "Subscribe",
     [
       "1,000 customers",
@@ -94,7 +94,7 @@ const PLANS = [
   ],
   [
     "Enterprise",
-    "$29.99",
+    "CUSTOM",
     "Subscribe",
     [
       "Unlimited customers",
@@ -585,7 +585,7 @@ export default function Home() {
             <span>{fmt(heroPts)}</span> PTS
           </div>
           <div className="nm">
-            <span>John Doe</span>
+            <span>Venumi Kalanima</span>
             <span>The Boring Company</span>
           </div>
         </div>

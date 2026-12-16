@@ -6,7 +6,7 @@ import { AuthProvider } from "./context/AuthProvider";
 import { ApiRequestProvider } from "./context/ApiRequestProvider";
 import { NotificationProvider } from "./context/NotificationProvider";
 import "./index.css";
-import "./theme.css";
+import "./themes/theme-lime.css";
 import "./landing.css";
 import "./dashboard.css";
 import "./notification.css";

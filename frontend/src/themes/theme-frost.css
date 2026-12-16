@@ -1,0 +1,94 @@
+/* ==========================================================================
+   theme-frost.css  -  MOONBLADE FROST
+   Midnight navy with icy cyan and a periwinkle gradient. Cold steel, sharp and clean.
+   Rename to theme.css (or point your import at it).
+   Load BEFORE dashboard.css and landing.css. Token names are unchanged:
+   --lime simply means "primary accent".
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap");
+
+:root {
+  /* ---------- 1. DARK PALETTE (default) ---------- */
+  --dark-bg: #060b14;
+  --dark-bg2: #0e2238;
+  --dark-fg: #e6f1fb;
+  --dark-mut: #8197ad;
+  --dark-hl: #6fe3ff;
+  --dark-bad: #ff7a7a;
+  --dark-on-bad: #1a0707;
+
+  /* ---------- 2. LIGHT PALETTE ---------- */
+  --light-bg: #eaf3fa;
+  --light-bg2: #cfe3f2;
+  --light-fg: #07223a;
+  --light-mut: #4a6680;
+  --light-hl: #0a6a94;
+  --light-bad: #c62828;
+  --light-on-bad: #ffffff;
+
+  /* ---------- 3. SHARED COLOURS (same in both modes) ---------- */
+  --lime: #5ad8ff; /* PRIMARY ACCENT: buttons, active states, bars */
+  --lime2: #7c8cff; /* second stop of the hero card gradient */
+  --ink: #03101a; /* text that sits on top of --lime */
+  --cream: #e6f1fb; /* text on always-dark panels */
+  --on-ink-mut: #8197ad; /* muted text on always-dark panels */
+  --ok: #4ade80; /* accept / success */
+  --warn: #fbbf24; /* warning badge */
+
+  /* ---------- 4. ACTIVE THEME (dark by default; do not edit) ---------- */
+  --bg: var(--dark-bg);
+  --bg2: var(--dark-bg2);
+  --fg: var(--dark-fg);
+  --mut: var(--dark-mut);
+  --hl: var(--dark-hl); /* accent used for text / borders */
+  --bad: var(--dark-bad);
+  --on-bad: var(--dark-on-bad);
+
+  /* strength of the translucent layers (light mode overrides these) */
+  --bd-pct: 16%;
+  --cd-pct: 5%;
+  --nav-pct: 65%;
+
+  /* ---------- 5. DERIVED TOKENS (recalculated automatically) ---------- */
+  --bd: color-mix(in srgb, var(--fg) var(--bd-pct), transparent);
+  --cd: color-mix(in srgb, var(--fg) var(--cd-pct), transparent);
+  --card: var(--cd);
+  --nav: color-mix(in srgb, var(--bg) var(--nav-pct), transparent);
+
+  --lime-08: color-mix(in srgb, var(--lime) 8%, transparent);
+  --lime-10: color-mix(in srgb, var(--lime) 10%, transparent);
+  --lime-16: color-mix(in srgb, var(--lime) 16%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 16%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+/* Light mode: follows the OS unless the page forces data-theme="dark" */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: var(--light-bg);
+    --bg2: var(--light-bg2);
+    --fg: var(--light-fg);
+    --mut: var(--light-mut);
+    --hl: var(--light-hl);
+    --bad: var(--light-bad);
+    --on-bad: var(--light-on-bad);
+    --bd-pct: 20%;
+    --cd-pct: 6%;
+    --nav-pct: 70%;
+  }
+}
+
+/* Light mode: forced via <html data-theme="light"> */
+:root[data-theme="light"] {
+  --bg: var(--light-bg);
+  --bg2: var(--light-bg2);
+  --fg: var(--light-fg);
+  --mut: var(--light-mut);
+  --hl: var(--light-hl);
+  --bad: var(--light-bad);
+  --on-bad: var(--light-on-bad);
+  --bd-pct: 20%;
+  --cd-pct: 6%;
+  --nav-pct: 70%;
+}

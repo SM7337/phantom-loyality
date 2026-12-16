@@ -1,0 +1,94 @@
+/* ==========================================================================
+   theme-gold.css  -  AURUM GOLD
+   Warm charcoal with rich amber gold. The classic premium-loyalty look.
+   Rename to theme.css (or point your import at it).
+   Load BEFORE dashboard.css and landing.css. Token names are unchanged:
+   --lime simply means "primary accent".
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap");
+
+:root {
+  /* ---------- 1. DARK PALETTE (default) ---------- */
+  --dark-bg: #0d0b08;
+  --dark-bg2: #2b2210;
+  --dark-fg: #f5efe0;
+  --dark-mut: #a89f8a;
+  --dark-hl: #ffc233;
+  --dark-bad: #ff6b5a;
+  --dark-on-bad: #1a0806;
+
+  /* ---------- 2. LIGHT PALETTE ---------- */
+  --light-bg: #f7f0df;
+  --light-bg2: #ead9ae;
+  --light-fg: #2a1d05;
+  --light-mut: #6e5f3e;
+  --light-hl: #8a5a00;
+  --light-bad: #c0392b;
+  --light-on-bad: #ffffff;
+
+  /* ---------- 3. SHARED COLOURS (same in both modes) ---------- */
+  --lime: #ffbe2e; /* PRIMARY ACCENT: buttons, active states, bars */
+  --lime2: #ff7a1a; /* second stop of the hero card gradient */
+  --ink: #140e02; /* text that sits on top of --lime */
+  --cream: #f5efe0; /* text on always-dark panels */
+  --on-ink-mut: #a89f8a; /* muted text on always-dark panels */
+  --ok: #62d98f; /* accept / success */
+  --warn: #ffd166; /* warning badge */
+
+  /* ---------- 4. ACTIVE THEME (dark by default; do not edit) ---------- */
+  --bg: var(--dark-bg);
+  --bg2: var(--dark-bg2);
+  --fg: var(--dark-fg);
+  --mut: var(--dark-mut);
+  --hl: var(--dark-hl); /* accent used for text / borders */
+  --bad: var(--dark-bad);
+  --on-bad: var(--dark-on-bad);
+
+  /* strength of the translucent layers (light mode overrides these) */
+  --bd-pct: 16%;
+  --cd-pct: 5%;
+  --nav-pct: 65%;
+
+  /* ---------- 5. DERIVED TOKENS (recalculated automatically) ---------- */
+  --bd: color-mix(in srgb, var(--fg) var(--bd-pct), transparent);
+  --cd: color-mix(in srgb, var(--fg) var(--cd-pct), transparent);
+  --card: var(--cd);
+  --nav: color-mix(in srgb, var(--bg) var(--nav-pct), transparent);
+
+  --lime-08: color-mix(in srgb, var(--lime) 8%, transparent);
+  --lime-10: color-mix(in srgb, var(--lime) 10%, transparent);
+  --lime-16: color-mix(in srgb, var(--lime) 16%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 16%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+/* Light mode: follows the OS unless the page forces data-theme="dark" */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: var(--light-bg);
+    --bg2: var(--light-bg2);
+    --fg: var(--light-fg);
+    --mut: var(--light-mut);
+    --hl: var(--light-hl);
+    --bad: var(--light-bad);
+    --on-bad: var(--light-on-bad);
+    --bd-pct: 20%;
+    --cd-pct: 6%;
+    --nav-pct: 70%;
+  }
+}
+
+/* Light mode: forced via <html data-theme="light"> */
+:root[data-theme="light"] {
+  --bg: var(--light-bg);
+  --bg2: var(--light-bg2);
+  --fg: var(--light-fg);
+  --mut: var(--light-mut);
+  --hl: var(--light-hl);
+  --bad: var(--light-bad);
+  --on-bad: var(--light-on-bad);
+  --bd-pct: 20%;
+  --cd-pct: 6%;
+  --nav-pct: 70%;
+}
