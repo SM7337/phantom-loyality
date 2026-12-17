@@ -10,14 +10,7 @@ The project was built as a NoSQL data-modelling final project and uses MongoDB/M
 
 ## Team and contributions
 
-The project history is primarily attributed to **medev7337**; the repository also contains a commit by the `SM` Git author account.
-
-| Area                      | Contribution                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Full-stack implementation | Authentication, role-based dashboards, business and cashier workflows, loyalty calculations, and MongoDB integration |
-| Frontend                  | React interface, role-specific navigation, responsive layouts, themes, charts, notifications, and Vite proxy setup   |
-| Backend                   | Express REST API, Passport JWT authentication, Mongoose models, SMS integration, and Polar subscription webhooks     |
-| Testing and documentation | Build/syntax checks, development log, bug tracking, and setup documentation                                          |
+- Main work areas are frontend and backend. Sihath has worked in frontend and Savindu has worked on backend. Even though we mainly worked on those parts we've collabrated on most of the things and mainly database implementation.
 
 ## Technology stack
 

@@ -77,7 +77,7 @@ const TOP = [
 const PLANS = [
   [
     "Free",
-    "$0",
+    "0",
     "Start free",
     ["50 customers", "Points and rewards", "Basic analytics", "-Messaging"],
   ],
@@ -585,8 +585,8 @@ export default function Home() {
             <span>{fmt(heroPts)}</span> PTS
           </div>
           <div className="nm">
-            <span>Venumi Kalanima</span>
-            <span>The Boring Company</span>
+            <span>{userName || "Guest Account"}</span>
+            <span>Phantom Loyalty</span>
           </div>
         </div>
         <div className="wrap" style={{ width: "100%" }}>
@@ -785,7 +785,7 @@ export default function Home() {
                 <h3>{title}</h3>
                 <div className="a">
                   {price}
-                  <small>/mo</small>
+                  <small>LKR /mo</small>
                 </div>
                 <ul>
                   {items.map((x) => (
