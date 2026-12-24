@@ -1,0 +1,120 @@
+/* Hero redesign: headline on the left, the 3D card on the right (no more overlap).
+   Scoped with #site.hv so it wins over landing.css whatever the load order.
+   Delete this file and its import in Home.jsx to go back to the old hero. */
+#site.hv .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  align-content: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding: 130px clamp(20px, 5vw, 72px) 56px;
+}
+#site.hv .hero > .wrap {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100% !important;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+#site.hv .hero h1 {
+  font-size: clamp(60px, 11vw, 184px);
+  line-height: 0.88;
+}
+
+#site.hv .hero-card {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+  position: relative;
+  z-index: 5;
+}
+#site.hv .hero .l3d {
+  --cw: min(420px, 36vw);
+  position: relative;
+  right: auto;
+  top: auto;
+  width: var(--cw);
+  margin: 0;
+}
+/* lime spotlight behind the card */
+#site.hv .hero .l3d::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(212, 255, 0, 0.2),
+    transparent 70%
+  );
+}
+
+#site.hv .hero-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--bd, rgba(238, 243, 223, 0.16));
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mut, #8fa593);
+}
+#site.hv .hero-hint span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime, #d4ff00);
+  animation: hero-ping 2s infinite;
+}
+@keyframes hero-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 255, 0, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(212, 255, 0, 0);
+  }
+}
+
+@media (min-width: 861px) {
+  #site.hv .hero .badge {
+    top: auto;
+    bottom: 5vh;
+    right: 5vw;
+    width: 120px;
+    height: 120px;
+  }
+}
+@media (max-width: 860px) {
+  #site.hv .hero {
+    grid-template-columns: 1fr;
+    padding-top: 96px;
+  }
+  #site.hv .hero-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #site.hv .hero > .wrap {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #site.hv .hero .l3d {
+    --cw: min(340px, 78vw);
+  }
+  #site.hv .hero h1 {
+    font-size: clamp(56px, 17vw, 120px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site.hv .hero-hint span {
+    animation: none;
+  }
+}

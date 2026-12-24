@@ -2,6 +2,8 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AuthContext } from "../context/authContext"; // adjust to your folder
 import { useNotifications } from "../context/useNotifications";
+import LoyaltyCard3D from "../components/LoyaltyCard3D";
+import "../home-hero.css"; // two-column hero layout (safe to delete to revert)
 
 const fmt = (n) => n.toLocaleString("en-US");
 const clamp = (n) => Math.min(Math.max(n, 0), 1);
@@ -77,7 +79,7 @@ const TOP = [
 const PLANS = [
   [
     "Free",
-    "0",
+    "$0",
     "Start free",
     ["50 customers", "Points and rewards", "Basic analytics", "-Messaging"],
   ],
@@ -384,10 +386,40 @@ function AuthModal({ mode, setMode, say }) {
 }
 
 export default function Home() {
-  const { user, loading, logout } = useContext(AuthContext);
+  // const { user, loading, logout } = useContext(AuthContext);
+  const { user, loading, logout, getUserData } = useContext(AuthContext);
   const { notify } = useNotifications();
   const navigate = useNavigate();
-  const userName = user?.name || user?.email || "";
+  // const userName = user?.name || user?.email || "";
+  const userName = user?.name || user?.username || "Guest";
+  const [businessName, setBusinessName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const loadBusiness = async () => {
+      if (!user) {
+        setBusinessName("");
+        return;
+      }
+
+      try {
+        const data = await getUserData();
+
+        if (active) {
+          setBusinessName(data.businesses?.[0]?.businessName || "");
+        }
+      } catch (error) {
+        console.error("Failed to load business:", error);
+      }
+    };
+
+    loadBusiness();
+
+    return () => {
+      active = false;
+    };
+  }, [user, getUserData]);
 
   const root = useRef(null);
   const [load, setLoad] = useState(0);
@@ -455,7 +487,8 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // cursor, card tilt, scroll effects, reveal on scroll
+  // cursor, scroll effects, reveal on scroll
+  // (the card's own tilt / drag / flip now lives inside <LoyaltyCard3D />)
   useEffect(() => {
     const el = root.current,
       $ = (s) => el.querySelector(s),
@@ -485,12 +518,8 @@ export default function Home() {
         `translate(${e.clientX - 9}px,${e.clientY - 9}px)`;
       $("#cur").classList.toggle(
         "h",
-        !!e.target.closest("a,button,.cu,.fc,.pc,.rw"),
+        !!e.target.closest("a,button,.cu,.fc,.pc,.rw,.l3d,.l3d-ov"),
       );
-      const x = e.clientX / innerWidth - 0.5,
-        y = e.clientY / innerHeight - 0.5;
-      $(".card3d").style.transform =
-        `rotate(${8 + x * 10}deg) rotateY(${x * 20}deg) rotateX(${-y * 20}deg)`;
     };
     const io = new IntersectionObserver(
       (es) =>
@@ -519,7 +548,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div id="site" ref={root}>
+    <div id="site" className="hv" ref={root}>
       <div id="ld" className={load >= 100 ? "go" : ""}>
         <div className="n">{load}%</div>
         <h2>
@@ -579,16 +608,21 @@ export default function Home() {
             </textPath>
           </text>
         </svg>
-        <div className="card3d">
-          <small>PHANTOM LOYALTY · MEMBER</small>
-          <div className="p">
-            <span>{fmt(heroPts)}</span> PTS
-          </div>
-          <div className="nm">
-            <span>{userName || "Guest Account"}</span>
-            <span>Phantom Loyalty</span>
-          </div>
+
+        {/* hold to tilt, tap to open, tap again to flip */}
+        <div className="hero-card">
+          <LoyaltyCard3D
+            name={user ? userName : "Guest Member"}
+            business={
+              user ? businessName || "Personal Account" : "Phantom Loyalty"
+            }
+            points={heroPts}
+          />
+          <p className="hero-hint">
+            <span /> Hold to tilt · tap to open
+          </p>
         </div>
+
         <div className="wrap" style={{ width: "100%" }}>
           <h1>
             <span>PHANTOM</span>
@@ -785,7 +819,7 @@ export default function Home() {
                 <h3>{title}</h3>
                 <div className="a">
                   {price}
-                  <small>LKR /mo</small>
+                  <small>/mo</small>
                 </div>
                 <ul>
                   {items.map((x) => (

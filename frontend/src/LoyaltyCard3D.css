@@ -1,0 +1,416 @@
+/* Everything is sized in em from one variable (--cw = card width), so the same card
+   renders small in the hero and large when opened. Colours are hard-coded so the
+   full-screen view (rendered outside your page wrapper) never loses its theme. */
+
+/* ---------- hero placement ---------- */
+.l3d {
+  --cw: min(340px, 70vw);
+  position: absolute;
+  right: 12vw;
+  top: 22vh;
+  width: var(--cw);
+  z-index: 5;
+}
+.l3d-stage {
+  transition: opacity 0.25s;
+}
+.l3d.away .l3d-stage {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+@media (max-width: 860px) {
+  .l3d {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin: 0 auto 34px;
+    order: -1;
+  }
+}
+
+/* ---------- 3D stage ---------- */
+.l3d-stage {
+  position: relative;
+  perspective: 1100px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: 0;
+  border-radius: 1.2em;
+}
+.l3d-stage.open {
+  touch-action: none;
+}
+.l3d-stage.grab {
+  cursor: grabbing;
+}
+.l3d-stage:focus-visible {
+  box-shadow: 0 0 0 3px #d4ff00;
+}
+.l3d-float {
+  transform-style: preserve-3d;
+  animation: l3d-bob 6s ease-in-out infinite;
+}
+.l3d-stage:hover .l3d-float,
+.l3d-stage.grab .l3d-float {
+  animation-play-state: paused;
+}
+.l3d-stage.open .l3d-float {
+  animation: none;
+}
+@keyframes l3d-bob {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+/* soft floor shadow (a separate element: a filter on the card would flatten the 3D) */
+.l3d-sh {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: calc(var(--cw) * -0.1);
+  height: calc(var(--cw) * 0.1);
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+  filter: blur(8px);
+}
+
+.l3d-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.6;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --gl: 50%;
+  font-size: calc(var(--cw) / 24);
+}
+.l3d-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.1em;
+  background: #1b2615;
+  transform: translateZ(var(--z));
+}
+.l3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.1em;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.l3d-front {
+  transform: translateZ(0.3em);
+}
+.l3d-back {
+  transform: rotateY(180deg) translateZ(0.3em);
+}
+/* the shine slides across as the card turns */
+.l3d-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent calc(var(--gl) - 16%),
+    rgba(212, 255, 0, 0.14) calc(var(--gl) - 6%),
+    rgba(255, 255, 255, 0.34) var(--gl),
+    rgba(0, 224, 184, 0.16) calc(var(--gl) + 7%),
+    transparent calc(var(--gl) + 18%)
+  );
+}
+
+/* ---------- FRONT: dark, glowing ---------- */
+.l3d-front {
+  color: #fff;
+  background:
+    radial-gradient(
+      120% 90% at 88% -10%,
+      rgba(212, 255, 0, 0.26),
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 80% at -5% 105%,
+      rgba(0, 224, 184, 0.2),
+      transparent 60%
+    ),
+    linear-gradient(150deg, #0e150c, #050805);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 255, 0, 0.28),
+    inset 0 0 3em rgba(212, 255, 0, 0.07);
+}
+.l3d-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.035) 0 1px,
+    transparent 1px 0.55em
+  );
+}
+.l3d-rings {
+  position: absolute;
+  right: -4.5em;
+  bottom: -7em;
+  width: 18em;
+  pointer-events: none;
+}
+.l3d-top {
+  position: absolute;
+  left: 1.6em;
+  right: 1.6em;
+  top: 1.4em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.l3d-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.l3d-logo svg {
+  width: 1.7em;
+  height: 1.7em;
+  fill: none;
+  stroke: #d4ff00;
+  stroke-width: 1.6;
+  color: #d4ff00;
+}
+.l3d-logo b {
+  font-size: 0.62em;
+  letter-spacing: 0.26em;
+}
+.l3d-logo i {
+  font-size: 0.62em;
+  letter-spacing: 0.26em;
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.55);
+  margin-left: -0.4em;
+}
+.l3d-nfc {
+  width: 1.6em;
+  height: 1.6em;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.l3d-bal {
+  position: absolute;
+  left: 1.6em;
+  top: 5.2em;
+}
+.l3d-bal small {
+  display: block;
+  font-size: 0.55em;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.l3d-bal div {
+  font:
+    400 3.9em/1 Anton,
+    Impact,
+    "Arial Narrow",
+    sans-serif;
+  margin-top: 0.06em;
+}
+.l3d-bal span {
+  font-size: 0.34em;
+  color: #d4ff00;
+  margin-left: 0.5em;
+  letter-spacing: 0.14em;
+}
+.l3d-foot {
+  position: absolute;
+  left: 1.6em;
+  right: 1.6em;
+  bottom: 1.4em;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+.l3d-foot small {
+  display: block;
+  font-size: 0.5em;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.25em;
+}
+.l3d-foot b {
+  font-size: 0.88em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.l3d-foot div:last-child {
+  text-align: right;
+}
+
+/* ---------- BACK: lime, scan code and perks (a different design, not a mirror) ---------- */
+.l3d-back {
+  color: #06130b;
+  background: linear-gradient(135deg, #dcff35, #a5e400);
+}
+.l3d-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgba(6, 19, 11, 0.13) 1px, transparent 1.5px) 0
+    0/0.9em 0.9em;
+}
+.l3d-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.5em;
+  height: 2.6em;
+  background: #07100a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.l3d-band span {
+  font-size: 0.55em;
+  letter-spacing: 0.35em;
+  color: #d4ff00;
+  opacity: 0.75;
+  white-space: nowrap;
+  padding-left: 2em;
+}
+.l3d-info {
+  position: absolute;
+  left: 1.6em;
+  top: 5em;
+  width: 12.6em;
+}
+.l3d-info small {
+  display: block;
+  font-size: 0.5em;
+  letter-spacing: 0.28em;
+  opacity: 0.65;
+}
+.l3d-info b {
+  display: block;
+  font:
+    700 1em ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+  margin: 0.2em 0 0.7em;
+  white-space: nowrap;
+}
+.l3d-info ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.l3d-info li {
+  position: relative;
+  font-size: 0.6em;
+  line-height: 1.45;
+  padding-left: 1.4em;
+  margin-bottom: 0.45em;
+  font-weight: 500;
+}
+.l3d-info li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #06130b;
+}
+.l3d-scan {
+  position: absolute;
+  right: 1.6em;
+  top: 5em;
+  width: 6.2em;
+  text-align: center;
+}
+.l3d-scan svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.35em;
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 0.6em;
+}
+.l3d-scan small {
+  display: block;
+  font-size: 0.44em;
+  letter-spacing: 0.2em;
+  margin-top: 0.7em;
+  font-weight: 700;
+}
+.l3d-bars {
+  position: absolute;
+  left: 1.6em;
+  width: 12.6em;
+  bottom: 1.1em;
+  height: 1.7em;
+}
+
+/* ---------- opened (full screen) view ---------- */
+.l3d-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+}
+.l3d-bd {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 4, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.l3d-bd.on {
+  opacity: 1;
+}
+.l3d-fly {
+  --cw: min(560px, 88vw, 124vh);
+  position: relative;
+  width: var(--cw);
+  transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.l3d-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: calc(var(--cw) * 0.1 + 18px) 0 0;
+  text-align: center;
+  font:
+    500 13px Inter,
+    system-ui,
+    sans-serif;
+  color: rgba(238, 243, 223, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s 0.3s;
+}
+.l3d-cap.on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l3d-float {
+    animation: none;
+  }
+  .l3d-fly,
+  .l3d-bd {
+    transition-duration: 0.01s;
+  }
+}
